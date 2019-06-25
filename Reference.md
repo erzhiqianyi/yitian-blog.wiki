@@ -3,4 +3,4 @@
 - [vue](https://cn.vuejs.org/index.html)
 - [BootstrapVue](https://bootstrap-vue.js.org/docs/)
 - [vue cli ](https://cli.vuejs.org/)
-- [core-ui](https://github.com/coreui/coreui-vue
+- [core-ui](https://github.com/coreui/coreui-vue)
