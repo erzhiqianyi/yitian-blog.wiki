@@ -1,4 +1,4 @@
-- [reference](#reference )
+- [reference](https://github.com/erzhiqianyi/yitian-blog/wiki/Reference)
 - [Project Init](#project-init)
 	- [Vue Init](#vue-init)
 	- [SpringBoot Init](#springboot-init)
