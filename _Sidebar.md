@@ -4,7 +4,7 @@
 - [Project Init](ProjectInit)
 	- [Vue Init](vueInit)
 	- [SpringBoot Init](SpringBootInit)
-- [Login](#login)
+- [Login](Login)
 	- [login page](#login-page)
 		- [vue page structure](#vue-page-structure)
 		- [used components](#used-components)
