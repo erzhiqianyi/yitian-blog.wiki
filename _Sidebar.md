@@ -1,3 +1,4 @@
+- [Home](Home)
 - [Create Wiki](CreateWiki)
 - [Reference](Reference)
 - [Project Init](ProjectInit)
