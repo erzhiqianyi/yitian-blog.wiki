@@ -1,6 +1,6 @@
 - [Create Wiki](CreateWiki)
-- [reference](Reference)
-- [Project Init](#project-init)
+- [Reference](Reference)
+- [Project Init](Project Init)
 	- [Vue Init](#vue-init)
 	- [SpringBoot Init](#springboot-init)
 - [Login](#login)
