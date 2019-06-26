@@ -1,3 +1,4 @@
+- [Create Wiki](https://github.com/erzhiqianyi/yitian-blog/wiki/CreateWiki)
 - [reference](https://github.com/erzhiqianyi/yitian-blog/wiki/Reference)
 - [Project Init](#project-init)
 	- [Vue Init](#vue-init)

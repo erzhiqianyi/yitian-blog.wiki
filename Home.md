@@ -1,18 +1,3 @@
 Welcome to the yitian-blog wiki!
+
 yitian-blog is a blog system base on spring-boot and vue.
-- [reference](https://github.com/erzhiqianyi/yitian-blog/wiki/Reference)
-- [Project Init](#project-init)
-	- [Vue Init](#vue-init)
-	- [SpringBoot Init](#springboot-init)
-- [Login](#login)
-	- [login page](#login-page)
-		- [vue page structure](#vue-page-structure)
-		- [used components](#used-components)
-			- [simple-line-icons](#simple-line-icons)
-			- [BootstrapVue](#BootstrapVue)
-			- [i18n](#i18n)
-			- [use login page](#use-login-page)
-			- [login page detail](#login-page-detail)
-	- [login interface](#login-interface)
-      - [use swagger](#use-swagger)
-- [Register](#REgister)
