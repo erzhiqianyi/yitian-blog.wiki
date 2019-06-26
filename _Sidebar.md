@@ -1,5 +1,5 @@
-- [Create Wiki](https://github.com/erzhiqianyi/yitian-blog/wiki/CreateWiki)
-- [reference](https://github.com/erzhiqianyi/yitian-blog/wiki/Reference)
+- [Create Wiki](CreateWiki)
+- [reference](Reference)
 - [Project Init](#project-init)
 	- [Vue Init](#vue-init)
 	- [SpringBoot Init](#springboot-init)
