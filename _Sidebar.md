@@ -2,7 +2,7 @@
 - [Create Wiki](CreateWiki)
 - [Reference](Reference)
 - [Project Init](ProjectInit)
-	- [Vue Init](vueInit)
+	- [Vue Init](https://github.com/erzhiqianyi/yitian-blog/wiki/ProjectInit#vue-init)
 	- [SpringBoot Init](SpringBootInit)
 - [Login](Login)
 	- [login page](#login-page)
