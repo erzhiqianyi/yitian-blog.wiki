@@ -14,5 +14,5 @@
 			- [use login page](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#login-page)
 			- [login page detail](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#login-page)
 	- [login interface](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#login-page)
-                - [use swagger](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#login-page)
+                - [use swagger](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#use-swagger)
 - [Register]()
