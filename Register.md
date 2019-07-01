@@ -221,3 +221,23 @@ $simple-line-font-path: "~simple-line-icons/fonts/";
 >用 Vue.js + Vue Router 创建单页应用，是非常简单的。使用 Vue.js ，我们已经可以通过组合组件来组成应用程序，当你要把 Vue Router 添加进来，我们需要做的是，将组件 (components) 映射到路由 (routes)，然后告诉 Vue Router 在哪里渲染它们。
 
 router-view的作用就是告诉Vue Router渲染组件的地方。```router-view```还可以嵌套```router-view```,实现多种组合。
+
+#### apis
+现在请求接口都是直接调用axios请求接口，随着接口的增加，类似的代码会越来越多，不利于维护。可以对axios进行封装，简化代码。
+在src目录下新建api目录，存放接口文件。在utils目录新家一个http.js,用来封装axios。
+```
+blog
+├─ src 代码
+│  ├─ api 接口文件
+│       └─ auth.js 注册登录接口
+│  ├─ utils 所有路由组件
+│       └─ http.js axios工具
+```
+
+##### 配置base_url
+
+
+
+
+
+### register interface 
