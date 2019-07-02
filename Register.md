@@ -224,7 +224,7 @@ router-view的作用就是告诉Vue Router渲染组件的地方。```router-view
 
 #### apis
 现在请求接口都是直接调用axios请求接口，随着接口的增加，类似的代码会越来越多，不利于维护。可以对axios进行封装，简化代码。
-在src目录下新建api目录，存放接口文件。在utils目录新家一个http.js,用来封装axios。
+在src目录下新建api目录，存放接口文件。在utils目录新建http.js,用来封装axios。
 ```
 blog
 ├─ src 代码
@@ -234,6 +234,7 @@ blog
 │       └─ http.js axios工具
 ```
 
+<<<<<<< HEAD
 ##### default config
 ```js
 axios.defaults.baseURL ;//请求链接
@@ -328,6 +329,7 @@ export function getToen(){
 ```
 请求头效果如下如下
 ![请求头](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/header_token.png?raw=true)
+
 
 ##### response interceptor 
 
