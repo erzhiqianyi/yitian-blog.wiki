@@ -234,10 +234,101 @@ blog
 │       └─ http.js axios工具
 ```
 
-##### 配置base_url
+##### default config
+```js
+axios.defaults.baseURL ;//请求链接
+axios.defaults.timeout;//超时时间
+axios.defaults.headers // 配置请求头
+```
+创建axios实例，配置baseURL和超时时间
 
+```js
+import axios from 'axios'
 
+const request = axios.create({
+  baseURL: getBaseUrl(),//根据环境获取基础url
+  timeout: 5000 // 超时时间
+})
 
+export function getBaseUrl() {
+  // 环境切换
+  if (process.env.NODE_ENV == 'development') {
+    return "http://localhost:8080"
+  }
+  else if (process.env.NODE_ENV == 'debug') {
+    return ""
+  }
+  else if (process.env.NODE_ENV == 'production') {
+    return ""
+  }
+}
 
+export default request
+```
+在本地开发环境中，直接请求其他接口可能会出现CORS（Cross-origin resource sharing,跨域资源共享）问题,可以通过配置代理来解决。```getBaseUrl()```返回值需要修改
+
+```js
+export function getBaseUrl() {
+  // 环境切换
+  if (process.env.NODE_ENV == 'development') {
+    return "proxyApi"
+  }
+  else if (process.env.NODE_ENV == 'debug') {
+    return ""
+  }
+  else if (process.env.NODE_ENV == 'production') {
+    return ""
+  }
+}
+
+```
+在根目录下新建```vue.config.js```配置文件,[vue cli3配置参考](https://cli.vuejs.org/zh/config/)
+```
+blog
+├─ src 代码
+├─ vue.config.js vue cli3配置文件
+```
+```vue.config.js```
+
+```js
+module.exports = {
+    devServer: {
+        proxy: {
+            '/proxyApi': {
+                target: 'http://localhost:8080',
+                changeOrigin: true,
+                pathRewrite: {
+                    '/proxyApi': ''
+                }
+            }
+        }
+    }
+}
+```
+##### request interceptor 
+博客前后端分离，不采用session,使用[jwt](https://jwt.io/)进行认证和授权，每次请求，都要在请求头上添加jwt，可以为axios添加请求拦截器，统一处理token。
+```js
+//请求拦截器
+service.interceptors.request.use(
+  config => {
+      //添加请求头
+    config.headers['auth'] = getToken()
+    return config
+  },
+  error => {
+    // 请求错误
+    console.log(error) // for debug
+    return Promise.reject(error)
+  }
+)
+//获取token
+export function getToen(){
+    return "token"
+}
+```
+请求头效果如下如下
+![请求头](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/header_token.png?raw=true)
+
+##### response interceptor 
 
 ### register interface 
