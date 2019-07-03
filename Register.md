@@ -234,12 +234,73 @@ blog
 │       └─ http.js axios工具
 ```
 
-<<<<<<< HEAD
 ##### default config
+官方配置
 ```js
-axios.defaults.baseURL ;//请求链接
-axios.defaults.timeout;//超时时间
-axios.defaults.headers // 配置请求头
+export default {
+  // 请求地址
+  url: "/user",
+  // 请求类型
+  method: "get",
+  // 请根路径
+  baseURL: "http://www.mt.com/api",
+  // 请求前的数据处理
+  transformRequest: [function(data) {}],
+  // 请求后的数据处理
+  transformResponse: [function(data) {}],
+  // 自定义的请求头
+  headers: { "x-Requested-With": "XMLHttpRequest" },
+  // URL查询对象
+  params: { id: 12 },
+  // 查询对象序列化函数
+  paramsSerializer: function(params) {},
+  // request body
+  data: { key: "aa" },
+  // 超时设置s
+  timeout: 1000,
+  // 跨域是否带Token
+  withCredentials: false,
+  // 自定义请求处理
+  adapter: function(resolve, reject, config) {},
+  // 身份验证信息
+  auth: { uname: "", pwd: "12" },
+  // 响应的数据格式 json / blob /document /arraybuffer / text / stream
+  responseType: "json",
+  // xsrf 设置
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
+
+  // 下传和下载进度回调
+  onUploadProgress: function(progressEvent) {
+    Math.round(progressEvent.loaded * 100 / progressEvent.total);
+  },
+  onDownloadProgress: function(progressEvent) {},
+
+  // 最多转发数，用于node.js
+  maxRedirects: 5,
+  // 最大响应数据大小
+  maxContentLength: 2000,
+  // 自定义错误状态码范围
+  validateStatus: function(status) {
+    return status >= 200 && status < 300;
+  },
+  // 用于node.js
+  httpAgent: new http.Agent({ keepAlive: true }),
+  httpsAgent: new https.Agent({ keepAlive: true }),
+
+  // 用于设置跨域请求代理
+  proxy: {
+    host: "127.0.0.1",
+    port: 8080,
+    auth: {
+      username: "aa",
+      password: "2123"
+    }
+  },
+  // 用于取消请求
+  cancelToken: new CancelToken(function(cancel) {})
+};
+
 ```
 创建axios实例，配置baseURL和超时时间
 
@@ -330,7 +391,43 @@ export function getToen(){
 请求头效果如下如下
 ![请求头](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/header_token.png?raw=true)
 
-
 ##### response interceptor 
+发送请求时，请求不一定会成功，要统一处理返回结果，如服务器异常、网络断开、token过期、服务端返回结果统一处理。
+```js
+// 返回拦截器
+request.interceptors.response.use(
+  /**
+   * 根据需求返回response, 具体业务逻辑不应该再处理HTTP状态，直接返回业务所需结果。 
+   * 如果业务需要http信息，如返回头，状态码等，则直接返回  response => response
+   * 服务端返回结果应该要统一。
+  */
+
+  /**
+   * 根据服务端返回结果进行处理，可以根据HTTP状态码或自定义状态码判断
+   * 后端统一返回结果格式为 
+   * {
+   *    "code":20000,//服务端自定义代码
+   *    "msg":"请求成功",//返回信息 
+   *    "data": "成功"// 业务所需数据
+   * }
+   */
+  response => {
+    //请求成  response.status == 200
+    const res = response.data
+    if (res.code !== 20000) {
+      //请求失败，可以统一弹出提示，或自定义提示
+      return Promise.reject(res.msg || 'error')
+    } else {
+      return res.data
+    }
+  },
+  error => {
+    //请求失败
+    console.log('err' + error) // for debug
+    return Promise.reject(error)
+  }
+)
+```
+##### notice
 
 ### register interface 
