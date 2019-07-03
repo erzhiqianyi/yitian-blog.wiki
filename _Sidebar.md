@@ -24,3 +24,9 @@
 			- [register router-view](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#install-vue-router)
 			- [user router](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#use-router)
 			- [rouger view](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#router-view)
+
+		- [encapsulation api](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#apis)
+			- [default config](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#default-config)
+			- [request interceptor](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#request-interceptor)
+			- [response interceptor](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#response-interceptor)
+			- [notice](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#notice)
