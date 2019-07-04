@@ -135,7 +135,7 @@ npm run serve
 
 ![hello vue](https://raw.githubusercontent.com/erzhiqianyi/spring-boot-vue-blog/master/image/hello.PNG)
 
-4. 在WebStorm中运行项目
+#### 在WebStorm中运行项目
 如果用WebStorm开发，可以直接用WebStorm运行项目，不用使用命令行。
 
 点击```Add Configuration```,添加配置。
