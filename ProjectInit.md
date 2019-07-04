@@ -9,7 +9,7 @@ npm install -g @vue/cli
 ```
 vue --version
 ```
-1. 新建项目 
+#### 新建项目 
 ```
 vue create blog-vue
 ```
@@ -85,7 +85,7 @@ blog-vue
 ```
 依赖只有z[core-js](https://github.com/zloirock/core-js)和[vue](https://cn.vuejs.org/index.html)。
 
-2. 添加Element插件
+#### 添加Element插件
 使用[Element插件](https://github.com/ElementUI/vue-cli-plugin-element)安装Element。
 ```
 cd blog-vue
@@ -126,7 +126,7 @@ added 8 packages in 6.888s
 package.json中有```dependencies```和```devDependencies```两个属性，
 ```devDependencies```是开发中需要用到的依赖，比如```eslint```,用来检查代码质量，减少bug。
 
-3. 运行项目
+#### 运行项目
 项目创建后可以直接运行，预览初始项目效果。
 ```
 npm run serve
@@ -173,8 +173,8 @@ npm run serve
     "lint": "vue-cli-service lint"
   },
 ```
-5. Element插件如何起作用
-执行安装Elment插件命令后，
+#### Element插件如何起作用
+执行安装Element插件命令后，
 ```js
 vue add element
 ```
@@ -211,7 +211,7 @@ new Vue({
 使用了vue.use()注册插件之后就可以在所有的vue文件中使用Element。
 
 ### SpringBoot Init
-在[https://start.spring.io/](https://start.spring.io/)新建一个spring boot项目，使用maven管理项目。添加lombok和Spring Reatvice Web依赖，其他依赖用到再添加。
+在[https://start.spring.io/](https://start.spring.io/)新建一个spring boot项目，使用maven管理项目。添加lombok和Spring Reactive Web依赖，其他依赖用到再添加。
 
 pom 文件如下
 ``` xml
