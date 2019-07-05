@@ -5,7 +5,7 @@
 - [vue部分](#vue部分)
     - [vue项目结构](#vue项目结构)
     - [vue组件结构](#vue组件结构)
-    - 国际化
+    - [国际化](#国际化)
     - 数据绑定
     - 事件处理
     - 属性计算和监听
@@ -76,6 +76,97 @@ blog-vue
   - 一个 .vue 文件可以包含多个```<style>```标签。
   - ```<style>``` 标签可以有 scoped 或者 module 属性 (查看 CSS 作用域和 CSS Modules) 以帮助你将样式封装到当前组件。具有不同封装模式的多个```<style>```标签可以在同一个组件中混合使用。
   - 默认情况下，将会使用 style-loader 提取内容，并通过```<style>``` 标签动态加入文档的```<head>``` 中，也可以配置 webpack 将所有 styles 提取到单个 CSS 文件中。
+
+## 国际化
+使用[vue-i18n](https://github.com/kazupon/vue-i18n)实现国际化。我觉得即使不需要国际化，也可以引入，提取所有汉字，避免写死。
+
+项目使用了```element```,所以要将```element```国际化。
+
+[element国际化](https://element.eleme.cn/#/zh-CN/component/i18n)
+### 安装i18n
+使用```vue cli3```安装```i18n```,[其他安装方式](https://kazupon.github.io/vue-i18n/installation.html#compatibility-note)
+
+```
+vue add i18n
+```
+
+##### install 
+在package.json中添加[vue-i18n](https://www.npmjs.com/package/vue-i18n)和[js-cookie](https://www.npmjs.com/package/js-cookie)。执行
+```
+npm install
+```
+##### register i18n
+在src目录下新建目录"lang"，用来存放语言文件。
+```
+blog
+├─ src 代码
+│  ├─ lang 语言包
+│      └─ index.js 
+│      └─ en.js 英语语言包
+│      └─ zh.js 中文语言包
+```
+如果需要其他语言，添加相应的文件，并在index.js注册。
+index.js代码
+```js
+import Vue from 'vue'
+import VueI18n from 'vue-i18n'
+
+// 引入自定义语言文件
+import enLocale from './en'
+import zhLocale from './zh'
+import Cookies from 'js-cookie'
+
+Vue.use(VueI18n)
+
+//定义message
+const messages = {
+  en: {
+    ...enLocale,
+  },
+  zh: {
+    ...zhLocale,
+  },
+}
+
+const i18n = new VueI18n({
+  // set locale
+  // options: en | zh | es
+  locale: getLanguage(),
+  // set locale messages
+  messages
+})
+
+// get lang from cookie, default return zh
+export function getLanguage() {
+  const chooseLanguage = Cookies.get('language')
+  if (chooseLanguage) return chooseLanguage
+
+  return 'zh'
+}
+
+export default i18n
+```
+
+在main.js中注册lang
+```js
+import i18n from './lang' // internationalization
+
+new Vue({
+  i18n ,
+  render: h => h(App),
+}).$mount('#app')
+```
+##### user i18n
+使用$t('VALUE')来提取相应语言,在html中要用{{}}将值包装起来。
+```js
+// html 需要使用 {{}} 将 name包装起来
+{{$t('name')}}
+
+// js
+$t('name')
+```
+
+
 ### Register Page
 
 在```views/pages```下新建目录```register```。
