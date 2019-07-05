@@ -1,5 +1,83 @@
-## Register
+## 注册功能
+先写一个简单的注册页面，熟悉下vue的项目结构和vue的基本操作。
+服务端先写接口,具体业务逻辑后续再实现，集成swagger，提供接口文档，进行简单的单元测试。
+本部分涉及的内容有:
+- [vue部分](#vue部分)
+    - [vue项目结构](#vue项目结构)
+    - [vue组件结构](#vue组件结构)
+    - 国际化
+    - 数据绑定
+    - 事件处理
+    - 属性计算和监听
+    - 发起网络请求
+    - 组件使用
+- Spring Boot部分
+    - Reactive接口添加
+    - 集成swagger
+    - Reactive接口单元测试
+## vue部分 
+### vue项目结构
+在```src```目录下添加代码。目前项目结构
+```
+blog-vue
+├─ src 代码
+│  ├─ assets 静态资源，如图片、图标、字体等
+│       └─ logo.png
+│  ├─ components  公共组件
+│       └─ HelloWorld.vue
+│  ├─ plugins  插件
+│       └─ elment.js
+│  ├─ App.vue 路由组件的顶层路由
+│  ├─ main.js vue入口文件
+```
+在```src```目录下新建```views```，用来存放所有的路由组件,再新建```pages```来存放单独（没有其他页面结构）的路由组件。后续会添加左侧导航栏和顶部导航，需要顶部导航和左侧导航的页面放在```pages```目录下。
+
+```
+blog-vue
+├─ src 代码
+│  ├─ views 所有路由组件
+│       └─ pages
+│            └─ register
+│                 └─ index.vue 注册路由
+
+```
+### vue组件结构
+[vue 组件细则](https://vue-loader-v14.vuejs.org/zh-cn/start/spec.html)
+```js
+//组件 一个tempalte只能有一个根div组件
+<template>
+
+<template>
+    
+//脚本
+<script>
+    export default {
+        name: "Register"
+    }
+</script>
+
+//样式
+<style scoped>
+
+</style>
+```
+一个vue组件包含三种类型的顶级语言块，```<template>```、```<script>```和```<style>```,还可以自定义。
+- template
+  - 默认语言：html。
+  - 每个 .vue 文件最多包含一个```<template>```块。
+  - 内容将被提取为字符串，将编译并用作 Vue 组件的 template 选项。
+- script
+  - 默认语言：js (在检测到 babel-loader 或 buble-loader 配置时自动支持ES2015)。
+  - 每个 .vue 文件最多包含一个```<script>```块。
+    该脚本在类 CommonJS 环境中执行 (就像通过 webpack 打包的正常 js 模块)，这意味着你可以 require() 其它依赖。在 ES2015 支持下，你也可以使用 import 和 export 语法。
+  - 脚本必须导出 Vue.js 组件对象。也可以导出由 Vue.extend() 创建的扩展对象，但是普通对象是更好的选择。
+- style
+  - 默认语言：css。
+  - 一个 .vue 文件可以包含多个```<style>```标签。
+  - ```<style>``` 标签可以有 scoped 或者 module 属性 (查看 CSS 作用域和 CSS Modules) 以帮助你将样式封装到当前组件。具有不同封装模式的多个```<style>```标签可以在同一个组件中混合使用。
+  - 默认情况下，将会使用 style-loader 提取内容，并通过```<style>``` 标签动态加入文档的```<head>``` 中，也可以配置 webpack 将所有 styles 提取到单个 CSS 文件中。
 ### Register Page
+
 在```views/pages```下新建目录```register```。
 ```
 blog
