@@ -80,14 +80,89 @@ blog-vue
 ## 国际化
 使用[vue-i18n](https://github.com/kazupon/vue-i18n)实现国际化。我觉得即使不需要国际化，也可以引入，提取所有汉字，避免写死。
 
-项目使用了```element```,所以要将```element```国际化。
-
-[element国际化](https://element.eleme.cn/#/zh-CN/component/i18n)
 ### 安装i18n
 使用```vue cli3```安装```i18n```,[其他安装方式](https://kazupon.github.io/vue-i18n/installation.html#compatibility-note)
 
 ```
 vue add i18n
+```
+使用默认配置安装,添加国际化相关文件。
+```
+blog-vue
+├─ src 代码
+│  ├─ locales 国际化文件配置目录
+│       └─ zh.json 中文配置
+│  ├─ i18n.js 国际化配置文件
+│  ├─ main.js vue入口文件
+├─ .env 环境配置
+├─ vue.config.js vue cli3配置文件
+```
+```i18n.js```配置i18n。
+
+```js
+import Vue from 'vue'
+import VueI18n from 'vue-i18n'
+
+//全局注入VueI18插件
+Vue.use(VueI18n)
+
+//加载语言配置文件
+function loadLocaleMessages () {
+  const locales = require.context('./locales', true, /[A-Za-z0-9-_,\s]+\.json$/i)
+  const messages = {}
+  locales.keys().forEach(key => {
+    const matched = key.match(/([A-Za-z0-9-_]+)\./i)
+    if (matched && matched.length > 1) {
+      const locale = matched[1]
+      messages[locale] = locales(key)
+    }
+  })
+  return messages
+}
+
+export default new VueI18n({
+  locale: process.env.VUE_APP_I18N_LOCALE || 'en', //从配置中读取当前语言环境,如果没有配置，默认使用zh
+  fallbackLocale: process.env.VUE_APP_I18N_FALLBACK_LOCALE || 'en',
+  messages: loadLocaleMessages()
+})
+```
+
+```main.js``` 引入 ```i18n.js```
+```js
+import Vue from 'vue'
+import App from './App.vue'
+import './plugins/element.js'
+import i18n from './i18n'
+
+Vue.config.productionTip = false
+
+new Vue({
+  i18n,
+  render: h => h(App)
+}).$mount('#app')
+
+```
+```locales/zh.json```定义中文语言包,如果需要配置其他语言，如英语，则添加 ```en.json```
+
+```json
+{
+  "message": "国际化"
+}
+```
+
+### 使用i18n
+在js中使用$t('VALUE')来提取相应语言,在```template```中要用{{}}将值包装起来。
+``` js
+<p> {{$t('message')}}</p>
+```
+### 优化国际化配置
+### element国际化
+项目使用了```element```,所以要将```element```国际化。
+
+参考[element国际化](https://element.eleme.cn/#/zh-CN/component/i18n)。
+在```i18n.js```中引入```element```语言配置 
+```js
+
 ```
 
 ##### install 
