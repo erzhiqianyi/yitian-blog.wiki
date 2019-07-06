@@ -317,6 +317,10 @@ export default i18n
     }
 </style>
 ```
+
+form的```lable```和```placeholder```国际化注意要用
+```:label='$t("register.name")'```
+```:placeholder='$t("register.name")'```
 ### Register Page
 
 在```views/pages```下新建目录```register```。

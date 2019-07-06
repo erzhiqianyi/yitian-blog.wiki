@@ -10,6 +10,22 @@
 	    - [在WebStorm中运行项目](https://github.com/erzhiqianyi/yitian-blog/wiki/ProjectInit#%E5%9C%A8webstorm%E4%B8%AD%E8%BF%90%E8%A1%8C%E9%A1%B9%E7%9B%AE)
 	    - [Element插件如何起作用](https://github.com/erzhiqianyi/yitian-blog/wiki/ProjectInit#element%E6%8F%92%E4%BB%B6%E5%A6%82%E4%BD%95%E8%B5%B7%E4%BD%9C%E7%94%A8)
 	- [新建Spring Boot项目](https://github.com/erzhiqianyi/yitian-blog/wiki/ProjectInit#springboot-init)
+- [注册](Register)
+	- [vue部分](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#vue%E9%83%A8%E5%88%86)
+    	- [vue项目结构](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#vue%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84)
+    	- [vue组件结构](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#vue%E7%BB%84%E4%BB%B6%E7%BB%93%E6%9E%84)
+    	- [国际化](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%9B%BD%E9%99%85%E5%8C%96)
+    	- [注册页面实现](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%B3%A8%E5%86%8C%E9%A1%B5%E9%9D%A2%E5%AE%9E%E7%8E%B0)
+    	- 数据绑定
+    	- 事件处理
+    	- 属性计算和监听
+    	- 发起网络请求
+    	- 组件使用
+	- Spring Boot部分
+    	- Reactive接口添加
+    	- 集成swagger
+    	- Reactive接口单元测试
+#
 - [Login](Login)
 	- [login page](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#login-page)
 		- [vue page structure](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#vue-page-structure)
