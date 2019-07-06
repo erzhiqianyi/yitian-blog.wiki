@@ -156,90 +156,57 @@ new Vue({
 <p> {{$t('message')}}</p>
 ```
 ### 优化国际化配置
-### element国际化
+可以将国际化相关的文件都放在同一个目录下，方便统一管理。
+把```i18n.js```移到```locales```目录下,并改名为index.js,```main.js```import路径需要修改。
+```js
+import i18n from './locales'
+```
 项目使用了```element```,所以要将```element```国际化。
 
 参考[element国际化](https://element.eleme.cn/#/zh-CN/component/i18n)。
-在```i18n.js```中引入```element```语言配置 
-```js
-
-```
-
-##### install 
-在package.json中添加[vue-i18n](https://www.npmjs.com/package/vue-i18n)和[js-cookie](https://www.npmjs.com/package/js-cookie)。执行
-```
-npm install
-```
-##### register i18n
-在src目录下新建目录"lang"，用来存放语言文件。
-```
-blog
-├─ src 代码
-│  ├─ lang 语言包
-│      └─ index.js 
-│      └─ en.js 英语语言包
-│      └─ zh.js 中文语言包
-```
-如果需要其他语言，添加相应的文件，并在index.js注册。
-index.js代码
+在```index.js```中引入```element```语言配置,并就到配置中。
+```index.js```
 ```js
 import Vue from 'vue'
 import VueI18n from 'vue-i18n'
-
-// 引入自定义语言文件
 import enLocale from './en'
 import zhLocale from './zh'
-import Cookies from 'js-cookie'
 
+//引入element语言配置
+import elementEnLocale from 'element-ui/lib/locale/lang/en' // element-ui lang
+import elementZhLocale from 'element-ui/lib/locale/lang/zh-CN'// element-ui lang
+
+//全局注入VueI18插件
 Vue.use(VueI18n)
 
-//定义message
+//配置语言
 const messages = {
-  en: {
-    ...enLocale,
-  },
-  zh: {
-    ...zhLocale,
-  },
+    en: {
+        ...enLocale,
+        ...elementEnLocale
+    },
+    zh: {
+        ...zhLocale,
+        ...elementZhLocale
+    },
 }
 
 const i18n = new VueI18n({
-  // set locale
-  // options: en | zh | es
-  locale: getLanguage(),
-  // set locale messages
-  messages
+    // set locale
+    // options: en | zh
+    locale: getLanguage(),
+    // set locale messages
+    messages
 })
 
-// get lang from cookie, default return zh
-export function getLanguage() {
-  const chooseLanguage = Cookies.get('language')
-  if (chooseLanguage) return chooseLanguage
 
-  return 'zh'
+export function getLanguage() {
+    return process.env.VUE_APP_I18N_LOCALE || 'zh'  //从配置中读取当前语言环境,如果没有配置，默认使用zh
 }
 
 export default i18n
 ```
 
-在main.js中注册lang
-```js
-import i18n from './lang' // internationalization
-
-new Vue({
-  i18n ,
-  render: h => h(App),
-}).$mount('#app')
-```
-##### user i18n
-使用$t('VALUE')来提取相应语言,在html中要用{{}}将值包装起来。
-```js
-// html 需要使用 {{}} 将 name包装起来
-{{$t('name')}}
-
-// js
-$t('name')
-```
 
 
 ### Register Page
