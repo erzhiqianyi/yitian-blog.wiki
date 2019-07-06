@@ -6,6 +6,7 @@
     - [vue项目结构](#vue项目结构)
     - [vue组件结构](#vue组件结构)
     - [国际化](#国际化)
+    - [注册页面实现](#注册页面实现)
     - 数据绑定
     - 事件处理
     - 属性计算和监听
@@ -76,11 +77,11 @@ blog-vue
   - 一个 .vue 文件可以包含多个```<style>```标签。
   - ```<style>``` 标签可以有 scoped 或者 module 属性 (查看 CSS 作用域和 CSS Modules) 以帮助你将样式封装到当前组件。具有不同封装模式的多个```<style>```标签可以在同一个组件中混合使用。
   - 默认情况下，将会使用 style-loader 提取内容，并通过```<style>``` 标签动态加入文档的```<head>``` 中，也可以配置 webpack 将所有 styles 提取到单个 CSS 文件中。
-
-## 国际化
+ 
+### 国际化
 使用[vue-i18n](https://github.com/kazupon/vue-i18n)实现国际化。我觉得即使不需要国际化，也可以引入，提取所有汉字，避免写死。
 
-### 安装i18n
+#### 安装i18n
 使用```vue cli3```安装```i18n```,[其他安装方式](https://kazupon.github.io/vue-i18n/installation.html#compatibility-note)
 
 ```
@@ -149,13 +150,12 @@ new Vue({
   "message": "国际化"
 }
 ```
-
-### 使用i18n
+#### 使用i18n
 在js中使用$t('VALUE')来提取相应语言,在```template```中要用{{}}将值包装起来。
 ``` js
 <p> {{$t('message')}}</p>
 ```
-### 优化国际化配置
+#### 优化国际化配置
 可以将国际化相关的文件都放在同一个目录下，方便统一管理。
 把```i18n.js```移到```locales```目录下,并改名为index.js,```main.js```import路径需要修改。
 ```js
@@ -206,9 +206,117 @@ export function getLanguage() {
 
 export default i18n
 ```
+### 注册页面实现
+注册页面效果，暂时没有添加页脚和logo。
+![register pre](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/register_pre.png?raw=true)
+注册页面用到的Element组件有 
+- [el-form](https://element.eleme.cn/#/zh-CN/component/form)
+- [el-col](https://element.eleme.cn/#/zh-CN/component/layout)
 
+居中实现用[justify-cootent属性](https://developer.mozilla.org/zh-CN/docs/Web/CSS/justify-content)实现
+```css
+    .container {
+        margin-top: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+```
+注册组件```index.vue```
+```js
+<template>
+    <div class="app">
+        <div class="container">
+            <div class="form">
+                <h1>{{$t("system.name")}}</h1>
+                <el-form ref="form" :model="register" label-width="100px">
+                    <el-form-item :label='$t("register.name")' :required=true>
+                        <el-input v-model="register.name" :placeholder='$t("register.name")'></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.email")' :required=true>
+                        <el-input v-model="register.email" :placeholder='$t("register.email")'></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.password")' :required=true>
+                        <el-input v-model="register.password" :placeholder='$t("register.password")' type="password"></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.re_password")' :required=true>
+                        <el-input v-model="register.rePassword" :placeholder='$t("register.re_password")' type="password"></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.code")' :required=true>
+                        <el-col :span="10">
+                            <el-input v-model="register.code" :placeholder='$t("register.code")' ></el-input>
+                        </el-col>
+                        <el-col :span="10" class="ml-10">
+                            <el-button type="primary" @click="onSubmit">{{$t("register.get_code")}}</el-button>
+                        </el-col>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.protocol")' :required=true>
+                        <el-switch v-model="register.protocol" active-color="#13ce66" ></el-switch>
+                        <el-form-item>
+                            <el-link type="primary">{{$t("register.agree_protocol")}}</el-link>
+                        </el-form-item>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button type="primary" @click="onSubmit">{{$t("register.register")}}</el-button>
+                        <el-form-item>
+                            <el-link type="primary">{{$t("register.login")}}</el-link>
+                        </el-form-item>
+                    </el-form-item>
+                </el-form>
+            </div>
+        </div>
 
+    </div>
+</template>
 
+<script>
+    export default {
+        name: "Register",
+        data() {
+            return {
+                register: {
+                    name: '',
+                    email: '',
+                    password: '',
+                    rePassword: '',
+                    code: '',
+                    protocol: true
+                }
+            }
+        },
+        methods: {
+            onSubmit() {
+                console.log('submit!');
+            }
+        }
+
+    }
+</script>
+
+<style scoped>
+    .ml-10 {
+        margin-left: 10px;
+    }
+
+    .container {
+        margin-top: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .form {
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04)
+    }
+
+    h1 {
+        text-align: center;
+    }
+</style>
+```
 ### Register Page
 
 在```views/pages```下新建目录```register```。
