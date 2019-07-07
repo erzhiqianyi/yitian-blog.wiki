@@ -7,9 +7,9 @@
     - [vue组件结构](#vue组件结构)
     - [国际化](#国际化)
     - [注册页面实现](#注册页面实现)
-    - 数据绑定
+    - [数据绑定](#数据绑定)
+    - [属性计算和监听](#属性监听和处理)
     - 事件处理
-    - 属性计算和监听
     - 发起网络请求
     - 组件使用
 - Spring Boot部分
@@ -321,6 +321,56 @@ export default i18n
 form的```lable```和```placeholder```国际化注意要用
 ```:label='$t("register.name")'```
 ```:placeholder='$t("register.name")'```
+#### 数据绑定
+>当一个 Vue 实例被创建时，它将 data 对象中的所有的属性加入到 Vue 的响应式系统中。当这些属性的值发生改变时，视图将会产生“响应”，即匹配更新为新的值。
+
+[数据绑定语法](https://v1-cn.vuejs.org/guide/syntax.html)
+
+在data中定义需要绑定的属性。
+```js
+ data() {
+            return {
+                register: {
+                    name: '',
+                    email: '',
+                    password: '',
+                    rePassword: '',
+                    code: '',
+                    protocol: true
+                },
+            }
+        }, 
+```
+在方法中使用时要用```this.*```。
+#### 属性监听和处理 
+数据提交前，要先校验数据格式是否正确，如密码长度、邮箱格式等。可以通过[侦听属性](https://cn.vuejs.org/v2/guide/computed.html)来监控输入数据。Element也有相应的[表单验证功能](https://element.eleme.cn/#/zh-CN/component/form),还可以自定义校验规则。
+
+1. 需要校验的表单添加校验规则 ，用```:rules```指定规则。
+```js
+<el-form ref="form" :model="register" status-icon :rules="rules"  label-width="100px">
+</el-form>
+```
+2. 需要校验的数据添加```prop```属性。
+```js
+<el-form-item :label='$t("register.name")' :required=true prop="name" >
+  <el-input v-model="register.name" :placeholder='$t("register.name")'></el-input>
+</el-form-item>
+```
+3. 返回校验规则
+```js
+        data() {
+            return {
+               rules: {
+                    name: [
+                        { required: true, message: this.$t("feedback.enter_name"), trigger: 'blur' },
+                        { min: 3, max: 20, message: this.$t("feedback.name_length"), trigger: 'blur' }
+                    ],
+                }
+            }
+        },
+```
+4. 自定义校验规则
+在```utils```新建
 ### Register Page
 
 在```views/pages```下新建目录```register```。
