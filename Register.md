@@ -14,10 +14,10 @@
     - [邮箱校验优化](#邮箱校验优化)
     - [发起网络请求](#发起网络请求)
     - [使用组件](#使用组件)
-- Spring Boot部分
-    - Reactive接口添加
-    - 集成swagger
-    - Reactive接口单元测试
+- [Spring Boot部分](#Spring-Boot部分)
+    - [Reactive接口添加](#Reactive接口添加)
+    - [集成swagger](#集成swagger)
+    - [Reactive接口单元测试](#Reactive接口单元测试)
 ## vue部分 
 ### vue项目结构
 在```src```目录下添加代码。目前项目结构
@@ -703,8 +703,271 @@ export function validEmail(rule, value, callback) {
     }
 </script>
 ```
+#### 发起网络请求
+使用[axios](https://github.com/axios/axios/projects)发送http请求,在package.json中添加axios依赖。
+安装axios
+```
+npm install --save axios
+```
+axios发送post请求
+```js
+    axios
+        .post(api, param)
+        .then(response => {
+		console.log("success")
+       	})
+        .catch(error => {
+          console.log("fail");
+        });
+```
+#### 使用组件
+注册组件详情，其他代码见[blog-vue](https://github.com/erzhiqianyi/yitian-blog/tree/master/blog-vue)
+```js
+<template>
+    <div class="app">
+        <div class="container">
+            <div class="form">
+                <h1>{{$t("system.name")}}</h1>
+                <el-form ref="register" :model="register" status-icon :rules="rules" label-width="100px">
+                    <el-form-item :label='$t("register.name")' :required=true prop="name">
+                        <el-input v-model="register.name" :placeholder='$t("register.name")'></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.email")' :required=true prop="email">
+                        <el-input v-model="register.email" :placeholder='$t("register.email")'></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.password")' :required=true prop="password">
+                        <el-input v-model="register.password" :placeholder='$t("register.password")'
+                                  type="password"></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.re_password")' :required=true prop="rePassword">
+                        <el-input v-model="register.rePassword" :placeholder='$t("register.re_password")'
+                                  type="password"></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.code")' :required=true prop="code">
+                        <el-col :span="10">
+                            <el-input v-model="register.code" :placeholder='$t("register.code")'></el-input>
+                        </el-col>
+                        <el-col :span="5" class="ml-10">
+                            <el-button type="primary" @click="getCode"
+                                       :disabled="!(countDown.canClick && this.countDown.emailSate) ">
+                                {{countDown.sendCodeMsg}}
+                            </el-button>
+                        </el-col>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.protocol")' :required=true>
+                        <el-switch v-model="register.protocol" active-color="#13ce66"></el-switch>
+                        <el-form-item>
+                            <el-link type="primary">{{$t("register.agree_protocol")}}</el-link>
+                        </el-form-item>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button type="primary" @click="doRegister('register')">
+                            {{$t("button.register")}}
+                        </el-button>
+                        <el-form-item>
+                            <el-link type="primary">{{$t("register.login")}}</el-link>
+                        </el-form-item>
+                    </el-form-item>
+                </el-form>
+            </div>
+        </div>
+
+    </div>
+</template>
+
+<script>
+    import {validEmail} from "@/utils/validator";
+    import axios from "axios";
+
+    export default {
+        name: "Register",
+        data() {
+            let checkRePassword = (rule, value, callback) => {
+                if (value !== this.register.password) {
+                    callback(new Error(this.$t("feedback.password_not_same")))
+                } else {
+                    callback()
+                }
+            }
+
+            let checkEmail = (rule, value, callback) => {
+                if (validEmail(value)) {
+                    this.countDown.emailSate = true
+                    callback()
+                } else {
+                    this.countDown.emailSate = false
+                    callback(new Error(this.$t("feedback.email_format")))
+                }
+            }
+
+            return {
+                register: {
+                    name: '1234',
+                    email: '',
+                    password: '123456',
+                    rePassword: '123456',
+                    code: '12345',
+                    protocol: true
+                },
+                countDown: {
+                    sendCodeMsg: this.$t("button.get_code"),
+                    totalTime: 60,
+                    canClick: true,
+                    emailSate: false
+                },
+                rules: {
+                    name: [
+                        {required: true, message: this.$t("feedback.enter_name"), trigger: 'blur'},
+                        {min: 3, max: 20, message: this.$t("feedback.name_length"), trigger: 'blur'}
+                    ],
+                    email: [
+                        {required: true, message: this.$t("feedback.enter_email"), trigger: 'blur'},
+                        {min: 3, max: 30, message: this.$t("feedback.email_length"), trigger: 'blur'},
+                        {validator: checkEmail, trigger: 'blur'}
+                    ],
+                    password: [
+                        {required: true, message: this.$t("feedback.enter_password"), trigger: 'blur'},
+                        {min: 3, max: 20, message: this.$t("feedback.password_length"), trigger: 'blur'},
+                    ],
+                    rePassword: [
+                        {required: true, message: this.$t("feedback.enter_re_password"), trigger: 'blur'},
+                        {min: 3, max: 20, message: this.$t("feedback.password_length"), trigger: 'blur'},
+                        {validator: checkRePassword, trigger: 'blur'}
+                    ],
+                    code: [
+                        {required: true, message: this.$t("feedback.enter_code"), trigger: 'blur'},
+                        {min: 4, max: 8, message: this.$t("feedback.code_length"), trigger: 'blur'},
+                    ],
+
+                }
+            }
+        }
+        ,
+        methods: {
+            doRegister(formName) {
+                let fieldValid = true;
+                this.$refs[formName].validate((valid) => {
+                    if (!valid) {
+                        fieldValid = false;
+                    }
+                });
+
+                if (!fieldValid) {
+                    return false;
+                }
+                fieldValid = this.register.protocol;
+                if (!fieldValid) {
+                    this.$alert('', this.$t("feedback.agree_protocol"), {
+                        confirmButtonText: this.$t("button.confirm"),
+                        center: true,
+                    });
+                    return;
+                }
+
+                axios
+                    .post("register", this.register)
+                    .then(response => {
+                        console.log("success")
+                    })
+                    .catch(error => {
+                        console.log("fail");
+                    });
+            },
+            getCode() {
+                if (!this.countDown.canClick) {
+                    return
+                }
+                this.countDown.canClick = false
+                this.countDown.sendCodeMsg = this.countDown.totalTime + this.$t("button.get_code_after")
+                let clock = window.setInterval(() => {
+                    this.countDown.totalTime--
+                    this.countDown.sendCodeMsg = this.countDown.totalTime + this.$t("button.get_code_after")
+                    if (this.countDown.totalTime < 0) {
+                        window.clearInterval(clock)
+                        this.countDown.sendCodeMsg = this.$t("button.get_code")
+                        this.countDown.totalTime = 60
+                        this.countDown.canClick = true
+                    }
+                }, 1000);
+
+                axios
+                    .post("code", this.register.email)
+                    .then(response => {
+                        console.log("success")
+                    })
+                    .catch(error => {
+                        console.log("fail");
+                    });
+
+            }
+
+        }
+
+    }
+</script>
+
+<style scoped>
+    .ml-10 {
+        margin-left: 10px;
+    }
+
+    .container {
+        margin-top: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .form {
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04)
+    }
+
+    h1 {
+        text-align: center;
+    }
+</style>
+```
+目前只要一个注册组件，直接在```App.vue```中使用该组件，
+```js
+<template>
+  <div id="app">
+    <div>
+        <Register/>
+    </div>
+
+  </div>
+</template>
+
+<script>
+//引入注册组件
+import Register from './views/pages/register'
+
+export default {
+  name: 'app',
+  components: {
+    Register
+  }
+}
+</script>
+
+<style>
+body{
+    background-color: #E4E5E6
+}
+</style>
+```
+运行项目
+``` 
+npm run serve
+```
+注册页面最终效果:
+![register](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/register_pre.png?raw=true)
 
 #### router
+
 现在已经有两个页面，注册页面和登录页面。还没有添加路由，
 使用页面要要在App.vue里注册，并直接当作组件使用。
 ```js
@@ -1073,4 +1336,8 @@ request.interceptors.response.use(
 ```
 ##### notice
 
-### register interface 
+
+## Spring Boot部分
+### Reactive接口添加
+### 集成swagger
+### Reactive接口单元测试
