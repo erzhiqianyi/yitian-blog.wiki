@@ -11,8 +11,9 @@
     - [属性计算和监听](#属性监听和处理)
     - [事件处理](#事件处理)
     - [倒计时按钮](#倒计时按钮)
-    - 发起网络请求
-    - 组件使用
+    - [邮箱校验优化](#邮箱校验优化)
+    - [发起网络请求](#发起网络请求)
+    - [使用组件](#使用组件)
 - Spring Boot部分
     - Reactive接口添加
     - 集成swagger
@@ -635,6 +636,72 @@ export function validEmail(rule, value, callback) {
     }
 </script>
 
+```
+
+
+#### 邮箱校验优化
+获取邮箱验证码必须要输入合法的邮箱后才能获取验证码(暂时还没有想到如何根据邮箱校验结果禁用获取验证码按钮),修改下自定义有效校验器，邮箱校验成功时修改按钮状态。
+```js
+<template>
+    <div class="app">
+            <el-button type="primary" @click="getCode" :disabled="!(countDown.canClick && this.countDown.emailSate) "> {{countDown.sendCodeMsg}}</el-button>
+    </div>
+</template>
+
+<script>
+    export default {
+        name: "Register",
+        data() {
+               let checkEmail = (rule,value,callback) =>{
+               if (validEmail(value)) {
+                   this.countDown.emailSate = true
+                   callback()
+               }else {
+                   this.countDown.emailSate = false
+                   callback(new Error(this.$t("feedback.email_format")))
+               }
+            }
+
+            return {
+                countDown:{
+                    sendCodeMsg: this.$t("button.get_code"),
+                    totalTime: 60,
+                    canClick: true,
+                    emailSate: false
+                },
+                rules: {
+                   email: [
+                        {required: true, message: this.$t("feedback.enter_email"), trigger: 'blur'},
+                        {min: 3, max: 30, message: this.$t("feedback.email_length"), trigger: 'blur'},
+                        {validator: checkEmail, trigger: 'blur'}
+                    ],
+                }
+            }
+        }
+        ,
+        methods: {
+            getCode() {
+                if (!this.countDown.canClick) {
+                    return
+                }
+                this.countDown.canClick = false
+                this.countDown.sendCodeMsg = this.countDown.totalTime + this.$t("button.get_code_after")
+                let clock = window.setInterval(() => {
+                    this.countDown.totalTime--
+                    this.countDown.sendCodeMsg = this.countDown.totalTime + this.$t("button.get_code_after")
+                    if (this.countDown.totalTime < 0) {
+                        window.clearInterval(clock)
+                        this.countDown.sendCodeMsg =  this.$t("button.get_code")
+                        this.countDown.totalTime = 60
+                        this.countDown.canClick = true
+                    }
+                }, 1000);
+            }
+
+        }
+
+    }
+</script>
 ```
 
 #### router
