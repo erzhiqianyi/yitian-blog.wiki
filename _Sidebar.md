@@ -16,9 +16,9 @@
     	- [vue组件结构](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#vue%E7%BB%84%E4%BB%B6%E7%BB%93%E6%9E%84)
     	- [国际化](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%9B%BD%E9%99%85%E5%8C%96)
     	- [注册页面实现](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%B3%A8%E5%86%8C%E9%A1%B5%E9%9D%A2%E5%AE%9E%E7%8E%B0)
-    	- 数据绑定
-    	- 事件处理
-    	- 属性计算和监听
+    	- [数据绑定](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%95%B0%E6%8D%AE%E7%BB%91%E5%AE%9A)
+    	- [属性计算和监听](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%B1%9E%E6%80%A7%E7%9B%91%E5%90%AC%E5%92%8C%E5%A4%84%E7%90%86)
+    	- 事件处理]
     	- 发起网络请求
     	- 组件使用
 	- Spring Boot部分
