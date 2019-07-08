@@ -370,7 +370,53 @@ form的```lable```和```placeholder```国际化注意要用
         },
 ```
 4. 自定义校验规则
-在```utils```新建
+在```utils```新建```validator.js```,保存自定义校验器。
+```js
+import i18n from '@/locales' // 校验结果要国际化，使用i18n.t()读取值。
+
+export function validEmail(rule, value, callback) {
+    const reg = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+    if (!reg.test(value)) {
+        callback(new Error(i18n.t('feedback.email_format')));
+    } else {
+        callback()
+    }
+}
+```
+使用自定义校验规则
+```js
+  import {validEmail} from "@/utils/validator";
+  data() {
+            return {
+               rules: {
+                        email: [
+                          {validator: validEmail, trigger: 'blur'}
+                    ],
+ 
+                }
+            }
+        },
+```
+5. 获取校验结果
+现在```立即注册```按钮没有控制提交状态，无论有没有输入必填信息,都可以点击(本来想控制按钮状态，所以字段校验规则通过后按钮才可以点击，试了很久，没有实现，以后再实现)。 采取另外一种方式，注册方法提交数据前先获取校验结果，如果全部校验通过，在执行注册逻辑，否则提前返回。
+```js
+        methods: {
+            doRegister(formName) {
+                let fieldValid = true;
+                //获取校验结果
+                this.$refs[formName].validate((valid) => {
+                    if (!valid) {
+                        fieldValid = false;
+                    }
+                });
+
+                if (!fieldValid) {
+                    return false;
+                }
+           },
+
+        }
+```
 ### Register Page
 
 在```views/pages```下新建目录```register```。
