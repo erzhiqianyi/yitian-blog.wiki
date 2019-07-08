@@ -10,6 +10,7 @@
     - [数据绑定](#数据绑定)
     - [属性计算和监听](#属性监听和处理)
     - [事件处理](#事件处理)
+    - [倒计时按钮](#倒计时按钮)
     - 发起网络请求
     - 组件使用
 - Spring Boot部分
@@ -591,7 +592,50 @@ export function validEmail(rule, value, callback) {
 ```
 #### 倒计时按钮
 注册需要发送验证码，验证码发送成功后。发送按钮要倒是时，防止重复发送。 实现思路： 使用window.setInterval()实现倒计时。开启倒计时后，按钮禁止点击,倒计时结束，清除计时器，按钮恢复到可点击状态。 代码如下。
+``` js
+<script>
+    import {validEmail} from "@/utils/validator";
 
+    export default {
+        name: "Register",
+        data() {
+            return {
+                countDown:{
+                    sendCodeMsg: this.$t("button.get_code"),
+                    totalTime: 60,
+                    canClick: true
+                },
+           }
+        }
+        ,
+        methods: {
+            getCode() {
+                //判断点击状态，点击一次后，要60后才能点，避免重复点击，改变计时器计算速度
+                if (!this.countDown.canClick) {
+                    return
+                }
+                //点击一次后，不能再点击
+                this.countDown.canClick = false
+                this.countDown.sendCodeMsg = this.countDown.totalTime + this.$t("button.get_code_after")
+                let clock = window.setInterval(() => {
+                    //倒计时
+                    this.countDown.totalTime--
+                    this.countDown.sendCodeMsg = this.countDown.totalTime + this.$t("button.get_code_after")
+                    if (this.countDown.totalTime < 0) {
+                        //清除计时器
+                        window.clearInterval(clock)
+                        this.countDown.sendCodeMsg =  this.$t("button.get_code")
+                        this.countDown.totalTime = 60
+                        //恢复到可点击状态
+                        this.countDown.canClick = true
+                    }
+                }, 1000);
+            }
+        }
+    }
+</script>
+
+```
 
 #### router
 现在已经有两个页面，注册页面和登录页面。还没有添加路由，
