@@ -9,7 +9,7 @@
     - [注册页面实现](#注册页面实现)
     - [数据绑定](#数据绑定)
     - [属性计算和监听](#属性监听和处理)
-    - 事件处理
+    - [事件处理](#事件处理)
     - 发起网络请求
     - 组件使用
 - Spring Boot部分
@@ -397,6 +397,7 @@ export function validEmail(rule, value, callback) {
             }
         },
 ```
+
 5. 获取校验结果
 现在```立即注册```按钮没有控制提交状态，无论有没有输入必填信息,都可以点击(本来想控制按钮状态，所以字段校验规则通过后按钮才可以点击，试了很久，没有实现，以后再实现)。 采取另外一种方式，注册方法提交数据前先获取校验结果，如果全部校验通过，在执行注册逻辑，否则提前返回。
 ```js
@@ -417,68 +418,180 @@ export function validEmail(rule, value, callback) {
 
         }
 ```
-### Register Page
 
-在```views/pages```下新建目录```register```。
-```
-blog
-├─ src 代码
-│  ├─ views 所有路由组件
-│       └─ pages
-│            └─ register
-│                 └─ index.vue 注册路由
-```
-有点觉得这种组织方式有点不好，如果文件多了，每个功能都是index.vue,管理起来会比较麻烦。
-#### Register Preview 
-注册页面效果如下
-![register preview](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/register_pre.png?raw=true)
-#### Countdown Button
-注册需要发送验证码，验证码发送成功后。发送按钮要倒是时，防止重复发送。
-实现思路：
-使用window.setInterval()实现倒计时。开启倒计时后，按钮禁止点击,倒计时结束，清除计时器，按钮恢复到可点击状态。
-代码如下。
-
+注册页面加字段校验```index.vue```
 ```js
 <template>
-  <div id="app">
-    <b-button variant="primary" :disabled="!canSend" @click="sendCode">{{sendCodeState}}</b-button>
-  </div>
+    <div class="app">
+        <div class="container">
+            <div class="form">
+                <h1>{{$t("system.name")}}</h1>
+                <el-form ref="register" :model="register" status-icon :rules="rules" label-width="100px">
+                    <el-form-item :label='$t("register.name")' :required=true prop="name">
+                        <el-input v-model="register.name" :placeholder='$t("register.name")'></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.email")' :required=true prop="email">
+                        <el-input v-model="register.email" :placeholder='$t("register.email")'></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.password")' :required=true prop="password">
+                        <el-input v-model="register.password" :placeholder='$t("register.password")'
+                                  type="password"></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.re_password")' :required=true prop="rePassword">
+                        <el-input v-model="register.rePassword" :placeholder='$t("register.re_password")'
+                                  type="password"></el-input>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.code")' :required=true prop="code">
+                        <el-col :span="10">
+                            <el-input v-model="register.code" :placeholder='$t("register.code")'></el-input>
+                        </el-col>
+                        <el-col :span="10" class="ml-10">
+                            <el-button type="primary" >{{$t("button.get_code")}}</el-button>
+                        </el-col>
+                    </el-form-item>
+                    <el-form-item :label='$t("register.protocol")' :required=true>
+                        <el-switch v-model="register.protocol" active-color="#13ce66"></el-switch>
+                        <el-form-item>
+                            <el-link type="primary">{{$t("register.agree_protocol")}}</el-link>
+                        </el-form-item>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button type="primary" @click="doRegister('register')">
+                            {{$t("button.register")}}
+                        </el-button>
+                        <el-form-item>
+                            <el-link type="primary">{{$t("register.login")}}</el-link>
+                        </el-form-item>
+                    </el-form-item>
+                </el-form>
+            </div>
+        </div>
+
+    </div>
 </template>
 
 <script>
+    import {validEmail} from "@/utils/validator";
 
-export default {
-  name: "CountDown",
-  data() {
-    return {
-      totalTime: 10,
-      reSendMsg: "s后重新发送",
-      sendCodeState: "获取验证码",
-      canSend: true
-    };
-  },
-  methods: {
-    sendCode: function() {
-      if (!this.canSend) {
-        return;
-      }
-      this.canSend = false;
-      this.sendCodeState = this.totalTime + this.reSendMsg;
-      let clock = window.setInterval(() => {
-        this.totalTime--;
-        this.sendCodeState = this.totalTime + this.reSendMsg;
-        if (this.totalTime < 0) {
-          window.clearInterval(clock);
-          this.sendCodeState = "重新获取验证码";
-          this.totalTime = 10;
-          this.canSend = true;
+    export default {
+        name: "Register",
+        data() {
+            var checkRePassword = (rule, value, callback) => {
+                if (value !== this.register.password) {
+                    callback(new Error(this.$t("feedback.password_not_same")))
+                } else {
+                    callback();
+                }
+            }
+
+            return {
+                register: {
+                    name: '1234',
+                    email: '123@123.com',
+                    password: '123456',
+                    rePassword: '123456',
+                    code: '12345',
+                    protocol: true
+                },
+                rules: {
+                    name: [
+                        {required: true, message: this.$t("feedback.enter_name"), trigger: 'blur'},
+                        {min: 3, max: 20, message: this.$t("feedback.name_length"), trigger: 'blur'}
+                    ],
+                    email: [
+                        {required: true, message: this.$t("feedback.enter_email"), trigger: 'blur'},
+                        {min: 3, max: 30, message: this.$t("feedback.email_length"), trigger: 'blur'},
+                        {validator: validEmail, trigger: 'blur'}
+                    ],
+                    password: [
+                        {required: true, message: this.$t("feedback.enter_password"), trigger: 'blur'},
+                        {min: 3, max: 20, message: this.$t("feedback.password_length"), trigger: 'blur'},
+                    ],
+                    rePassword: [
+                        {required: true, message: this.$t("feedback.enter_re_password"), trigger: 'blur'},
+                        {min: 3, max: 20, message: this.$t("feedback.password_length"), trigger: 'blur'},
+                        {validator: checkRePassword, trigger: 'blur'}
+                    ],
+                    code: [
+                        {required: true, message: this.$t("feedback.enter_code"), trigger: 'blur'},
+                        {min: 4, max: 8, message: this.$t("feedback.code_length"), trigger: 'blur'},
+                    ],
+
+                }
+            }
         }
-      }, 1000);
+        ,
+        methods: {
+            doRegister(formName) {
+                let fieldValid = true;
+                this.$refs[formName].validate((valid) => {
+                    if (!valid) {
+                        fieldValid = false;
+                    }
+                });
+
+                if (!fieldValid) {
+                    return false;
+                }
+                fieldValid = this.register.protocol;
+                if (!fieldValid) {
+                    this.$alert('', this.$t("feedback.agree_protocol"), {
+                        confirmButtonText: this.$t("button.confirm") ,
+                        center: true,
+                    });
+                    return;
+                }
+                
+            },
+
+        }
+
     }
-  }
-};
 </script>
+
+<style scoped>
+    .ml-10 {
+        margin-left: 10px;
+    }
+
+    .container {
+        margin-top: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .form {
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04)
+    }
+
+    h1 {
+        text-align: center;
+    }
+</style>
 ```
+#### 事件处理
+[事件处理](https://cn.vuejs.org/v2/guide/events.html)
+注册和获取验证码按钮点击后，要触发相应逻辑，处理点击事件。
+
+使用```@cloick```监听点击事件，在script中定义```doRegister```和```getCode```方法。
+```js
+        methods: {
+            doRegister(formName) {
+              console.log("注册")
+            }, 
+            getCode(){
+              console.log("获取验证码")
+            }
+        }
+
+```
+#### 倒计时按钮
+注册需要发送验证码，验证码发送成功后。发送按钮要倒是时，防止重复发送。 实现思路： 使用window.setInterval()实现倒计时。开启倒计时后，按钮禁止点击,倒计时结束，清除计时器，按钮恢复到可点击状态。 代码如下。
+
 
 #### router
 现在已经有两个页面，注册页面和登录页面。还没有添加路由，
