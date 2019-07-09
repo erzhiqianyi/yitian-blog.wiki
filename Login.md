@@ -154,8 +154,125 @@
 ```
 最终效果如下
 ![login register](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/login_register.PNG?raw=true)
+
 这样肯定不行，需要优化。登录就显示登录页面，注册就显示注册页面。
 ### 路由
+
+现在已经有两个组件，注册组件和登录组件。还没有添加路由，之前是直接同时显示两个组件，这种方式不行。应该按需加载，需要显示的组件才加载。可以使用“路由”来实现按需加载，需要显示哪个组件，就通过路由跳转到那个组件。
+
+>对于大多数单页面应用，都推荐使用官方支持的 [vue-router](https://github.com/vuejs/vue-router) 库。更多细节可以移步 [vue-router 文档](https://router.vuejs.org/)。
+
+#### 安装 vue-router
+使用npm安装vue-router。
+```
+npm install --save vue-router
+```
+执行成功后，```package.json```会添加vue-router依赖。
+```json
+ "dependencies": {
+    "axios": "^0.19.0",
+    "core-js": "^2.6.5",
+    "element-ui": "^2.4.5",
+    "i18n": "^0.8.3",
+    "vue": "^2.6.10",
+    "vue-i18n": "^8.0.0",
+    "vue-router": "^3.0.7"
+  },
+```
+#### 注册 vue-router
+在src目录下添加```router```文件夹，存放路由配置。
+```
+blog
+├─ src 代码
+│  ├─ router 路由组件
+│       └─ index.js 路由配置
+```
+
+index.js 
+```js
+import Vue from 'vue'
+import Router from 'vue-router'
+
+//引入登录和注册组件
+import Login from '@/views/pages/login'
+import Register from '@/views/pages/register'
+
+//使用Router
+Vue.use(Router)
+
+//将组件 (components) 映射到路由 
+export default new Router({
+    routes: [
+        //根路径,默认跳转到登录页面
+        {
+            path: '/',
+            name: 'Home',
+            component: Login
+        },
+        //登录路由
+        {
+            path: '/login', //路由路径
+            name: 'Login', //路由名字
+            component: Login //映射组件
+        }  ,
+        //注册路由
+        {
+            path: '/register', //路由路径
+            name: 'Resiger', //路由名字
+            component: Register //映射组件
+        }
+    ]
+})
+```
+
+在main.js中注册router组件
+```js
+import '@babel/polyfill'
+import 'mutationobserver-shim'
+import Vue from 'vue'
+import './plugins/bootstrap-vue'
+import App from './App.vue'
+import i18n from './lang' // internationalization
+import router from "./router"
+
+new Vue({
+  i18n ,
+  router,
+  render: h => h(App),
+}).$mount('#app')
+
+```
+在App.vue中添加```<router-view/>```组件
+```js
+<template>
+  <div id="app">
+    <router-view/>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "app",
+  components: {}
+};
+</script>
+
+<style  lang="scss">
+</style>
+```
+
+运行项目，默认首页进入登录页面。
+##### 使用 router
+从登录页面跳转到注册页面
+
+从注册跳转到登录页面
+
+##### router-view 
+>用 Vue.js + Vue Router 创建单页应用，是非常简单的。使用 Vue.js ，我们已经可以通过组合组件来组成应用程序，当你要把 Vue Router 添加进来，我们需要做的是，将组件 (components) 映射到路由 (routes)，然后告诉 Vue Router 在哪里渲染它们。
+
+router-view的作用就是告诉Vue Router渲染组件的地方。```router-view```还可以嵌套```router-view```,实现多种组合。
+
+
 ## Login 
 login page and interface。
 目前还没有设计数据结构和数据库，不做实际的登录功能，只写下页面效果和定义登录接口。
