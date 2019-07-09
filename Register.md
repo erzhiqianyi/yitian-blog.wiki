@@ -6,6 +6,9 @@
     - [vue项目结构](#vue项目结构)
     - [vue组件结构](#vue组件结构)
     - [国际化](#国际化)
+        - [安装i18n](#安装i18n)
+        - [使用i18n](#使用i18n)
+        - [优化国际化配置](#优化国际化配置)
     - [注册页面实现](#注册页面实现)
     - [数据绑定](#数据绑定)
     - [属性计算和监听](#属性监听和处理)
@@ -16,8 +19,14 @@
     - [使用组件](#使用组件)
 - [Spring Boot部分](#Spring-Boot部分)
     - [Reactive接口添加](#Reactive接口添加)
-    - [集成swagger](#集成swagger)
     - [Reactive接口单元测试](#Reactive接口单元测试)
+    - [集成swagger](#集成swagger)
+        - [集成swagger](#集成swagger)
+        - [添加swagger依赖](#添加swagger依赖)
+        - [配置swagger](#配置swagger)
+        - [接口添加文档注解](#接口添加文档注解)
+        - [接口文档预览](#接口文档预览)
+        - [注解说明](#注解说明)
 ## vue部分 
 ### vue项目结构
 在```src```目录下添加代码。目前项目结构
@@ -1334,10 +1343,496 @@ request.interceptors.response.use(
   }
 )
 ```
-##### notice
-
 
 ## Spring Boot部分
 ### Reactive接口添加
-### 集成swagger
+[Spring WebFlux参考](https://docs.spring.io/spring/docs/current/spring-framework-reference/web-reactive.html)
+Webflux可以使用Spring MVC中的注解方式，也可以用Java 8 的lambda表达式的函数式编程方式。这个项目先使用注解方式，和Spring MVC编程模型类似,可以直接使用Spring MVC相关注解。
+注册接口(暂时不实现业务逻辑，只定义接口)。
+```RegisterController.java```
+```java
+import com.erzhiqianyi.blog.payload.EmailRegisterRequest;
+import com.erzhiqianyi.blog.view.auth.User;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/api/auth")
+@Log4j2
+public class RegisterController {
+    @PostMapping("register")
+    public Mono<User> registerByEMail(@RequestBody EmailRegisterRequest request) {
+        return Mono.just(new User(request));
+    }
+
+}
+```
+```EmailResiterRequest.java```
+```java
+import lombok.Data;
+
+@Data
+public class EmailRegisterRequest {
+    private String name;
+    private String email;
+    private String password;
+    private String rePassword;
+    private String code;
+}
+```
+
+```User.java```
+```java
+
+
+import com.erzhiqianyi.blog.payload.EmailRegisterRequest;
+import lombok.Data;
+
+@Data
+public class User {
+   private String id;
+
+   private String name;
+
+   private String email;
+
+   public User() {
+   }
+
+   public User(RegisterRequest request) {
+      this.id = request.getEmail();
+      this.name = request.getName();
+      this.email = request.getEmail();
+   }
+}
+
+```
 ### Reactive接口单元测试
+使用[WebTestClient](https://docs.spring.io/spring/docs/current/javadoc-api/org/springframework/test/web/reactive/server/WebTestClient.html)进行单元测试。
+
+```java
+import com.erzhiqianyi.blog.BlogApplication;
+import com.erzhiqianyi.blog.payload.EmailRegisterRequest;
+import com.erzhiqianyi.blog.view.auth.User;
+import lombok.extern.log4j.Log4j2;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.web.reactive.server.FluxExchangeResult;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
+
+
+@SpringBootTest(classes = BlogApplication.class)
+@RunWith(SpringRunner.class)
+//自动配置WebTestClient
+@AutoConfigureWebTestClient
+@Log4j2
+public class RegisterControllerTest {
+
+    private String loginUrl;
+
+    @Before
+    public void init() {
+        loginUrl = "/api/auth/register";
+    }
+
+    //自动注入，要开启注解才可以注入
+    @Autowired
+    private WebTestClient webTestClient;
+
+    @Test
+    public void register() {
+        EmailRegisterRequest request = new EmailRegisterRequest();
+        request.setCode("1234");
+        request.setName("1234");
+        request.setEmail("123@123.com");
+        request.setPassword("1234");
+        request.setRePassword("1234");
+        FluxExchangeResult<User> result = webTestClient
+                //发送post请求
+                .post()
+                //指定请求接口地址
+                .uri(loginUrl)
+                //添加请求参数
+                .body(Mono.just(request), EmailRegisterRequest.class)
+                //发送请求，得到HTTP响应 
+                .exchange()
+                //返回结果
+                .returnResult(User.class);
+
+        result.getResponseBody()//返回的结果为Flux<User>,要订阅才有作用
+               .subscribe(user -> {
+            log.info(user);
+        });
+    }
+}
+```
+运行单元测试，看打印日志，会打印出返回结果。
+```js
+2019-07-09 07:38:32.055  INFO 7492 --- [           main] c.e.b.c.auth.RegisterControllerTest      : User(id=123@123.com, name=1234, email=123@123.com)
+```
+### 集成swagger
+使用[swagger](https://swagger.io/)来生成Restful风格的Api文档。
+#### 添加swagger依赖
+本项目使用WebFlux，没有Spring Mvc，目前只有swagger3.0支持WebFlux。在pom文件中添加如下依赖。springfox-swagger-ui提供页面来访问接口和测试接口。无需自己编写页面。
+``` xml
+<dependency>
+	<groupId>io.springfox</groupId>
+	<artifactId>springfox-swagger2</artifactId>
+	<version>3.0.0-SNAPSHOT</version>
+</dependency
+<dependency>
+	<groupId>io.springfox</groupId>
+	<artifactId>springfox-spring-webflux</artifactId>
+	<version>3.0.0-SNAPSHOT</version>
+</dependency
+<dependency>
+	<groupId>io.springfox</groupId>
+	<artifactId>springfox-swagger-ui</artifactId>
+	<version>3.0.0-SNAPSHOT</version>
+</dependency
+```
+#### 配置swagger 
+新建一个```swagger```包，存放swagger相关配置。
+新建Swagger配置类```SwaggerConfig.java```
+```java
+
+@Configuration//标记为配置文件
+@EnableSwagger2WebFlux //开启Swagger ,项目使用WebFlux,所以要使用WebFlux相关的注解
+public class SwaggerConfig {
+
+    //配置写在配置文件中，使用@Value注入
+    @Value("${swagger.title}")
+    private String title;
+
+    @Value("${swagger.description}")
+    private String description;
+
+    @Value("${swagger.termsOfServiceUrl}")
+    private String termsOfServiceUrl;
+
+    @Value("${swagger.author}")
+    private String author;
+
+    @Value("${swagger.url}")
+    private String url;
+
+    @Value("${swagger.version}")
+    private String version;
+
+    @Value("${swagger.email}")
+    private String email;
+
+
+    @Value("${swagger.basePackage}")
+    private String controllerPackage;
+
+    //配置Swagger属性
+    @Bean
+    public Docket swaggerApi() {
+        return new Docket(DocumentationType.SWAGGER_2)
+                .apiInfo(swaggerApiInfo())//指定Api配置信息
+                .select()
+                .apis(RequestHandlerSelectors.basePackage(controllerPackage))//指定路由类所在包
+                .paths(PathSelectors.any())
+                .build();
+    }
+
+    private ApiInfo swaggerApiInfo() {
+        return new ApiInfoBuilder().title(title)
+                .description(description)
+                .termsOfServiceUrl(termsOfServiceUrl)
+                .contact(new Contact(author, url, email))
+                .version(version)
+                .build();
+    }
+}
+```
+#### 接口添加文档注解
+```RegisterController.java```
+
+```java
+import com.erzhiqianyi.blog.payload.EmailRegisterRequest;
+import com.erzhiqianyi.blog.swagger.SwaggerConstant;
+import com.erzhiqianyi.blog.view.auth.User;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/api/auth")
+@Log4j2
+@Api(tags = SwaggerConstant.TAG_REGISTER)
+public class RegisterController {
+
+    @PostMapping("register/email")
+    @ApiOperation(
+            value = SwaggerConstant.VALUE_REGISTER_BY_EMAIL,
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = User.class
+    )
+    public Mono<User> registerByEmail(@RequestBody EmailRegisterRequest request) {
+        return Mono.just(new User(request));
+    }
+
+}
+```
+
+```User.java```
+
+``` java
+import com.erzhiqianyi.blog.payload.EmailRegisterRequest;
+import com.erzhiqianyi.blog.swagger.SwaggerConstant;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+@Data
+@ApiModel()
+public class User {
+   @ApiModelProperty(value = SwaggerConstant.PROPERTY_USER_ID)
+   private String id;
+
+   @ApiModelProperty(SwaggerConstant.PROPERTY_USER_NAME)
+   private String name;
+
+   @ApiModelProperty(SwaggerConstant.PROPERTY_USER_EMAIL)
+   private String email;
+
+   public User() {
+   }
+
+   public User(EmailRegisterRequest request) {
+      this.id = request.getEmail();
+      this.name = request.getName();
+      this.email = request.getEmail();
+   }
+}
+```
+```EmailRegisterRequest.java```
+```java
+import com.erzhiqianyi.blog.swagger.SwaggerConstant;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+@Data
+@ApiModel()
+public class EmailRegisterRequest {
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_USER_NAME)
+    private String name;
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_USER_EMAIL)
+    private String email;
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_USER_PASSWORD)
+    private String password;
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_USER_RE_PASSWORD)
+    private String rePassword;
+
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_USER_CODE)
+    private String code;
+}
+```
+
+```SwaggerConstant.java```
+```java
+public interface SwaggerConstant {
+
+    String MEDIA_JSON = "application/json";
+
+    String TAG_LOGIN = "登录接口";
+
+    String TAG_REGISTER = "用户注册接口";
+
+    String VALUE_LOGIN_PASSWORD = "密码登录";
+
+    String VALUE_LOGIN_PHONE = "手机验证码登录";
+
+    String VALUE_LOGIN_EMAIL = "邮箱验证码登录";
+
+    String VALUE_LOGIN_THIRD = "第三方登录";
+
+    String VALUE_REGISTER_BY_EMAIL = "通过邮箱注册";
+
+    String PROPERTY_USER_ID ="用户id" ;
+
+    String PROPERTY_USER_NAME = "用户名" ;
+
+    String PROPERTY_USER_EMAIL = "邮箱";
+
+    String PROPERTY_USER_PASSWORD = "密码";
+
+    String PROPERTY_USER_RE_PASSWORD = "确认密码";
+
+    String PROPERTY_USER_CODE = "验证码";
+}
+```
+#### 接口文档预览
+运行项目，在浏览器中访问[http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)查看接口文档。
+
+![swagger preview](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/swagger_pre.PNG?raw=true)
+
+#### 注解说明 
+
+1.  ```Api```
+
+给控制器添加标签信息，描述已经不推荐使用。建议给控制器添加该注解和tags，路由方法不需要再添tags。
+```java
+@Target(ElementType.TYPE)
+@Retention(RetentionPolicy.RUNTIME)
+@Inherited
+public @interface Api {
+   String value() default "";
+
+   String[] tags() default "";
+
+   @Deprecated String description() default "";
+
+   @Deprecated String basePath() default "";
+
+   @Deprecated int position() default 0;
+
+   String produces() default "";
+
+   String consumes() default "";
+
+   String protocols() default "";
+
+   Authorization[] authorizations() default @Authorization(value = "");
+
+   boolean hidden() default false;
+}
+```
+2. ```ApiOperation```
+描述接口,可以不添加tags,如果添加tags，会出现重复接口。
+```java
+@Target({ElementType.METHOD, ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+public @interface ApiOperation {
+   // 接口描述
+   String value();
+
+   String notes() default "";
+  // 分类标签
+   String[] tags() default "";
+
+  //返回数据类型
+   Class<?> response() default Void.class;
+
+   String responseContainer() default "";
+
+   String responseReference() default "";
+
+  //请求方法
+   String httpMethod() default "";
+
+   @Deprecated int position() default 0;
+
+   String nickname() default "";
+
+  //返回数据格式
+   String produces() default "";
+
+  //接收数据格式
+   String consumes() default "";
+
+  //协议
+   String protocols() default "";
+
+   Authorization[] authorizations() default @Authorization(value = "");
+
+   boolean hidden() default false;
+
+   ResponseHeader[] responseHeaders() default @ResponseHeader(name = "", response = Void.class);
+
+   int code() default 200;
+
+    Extension[] extensions() default @Extension(properties = @ExtensionProperty(name = "", value = ""));
+
+   boolean ignoreJsonView() default false;
+}
+```
+3. ```ApiModel```
+描述涉及到的对象 
+```java
+@Target({ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Inherited
+public @interface ApiModel {
+   String value() default "";
+
+   String description() default "";
+
+   Class<?> parent() default Void.class;
+
+   String discriminator() default "";
+
+   Class<?>[] subTypes() default {};
+
+    String reference() default "";
+}
+```
+4. ```ApiModelProperty```
+定义对象相关属性
+```java
+@Target({ElementType.METHOD, ElementType.FIELD})
+@Retention(RetentionPolicy.RUNTIME)
+public @interface ApiModelProperty {
+   String value() default "";
+
+   String name() default "";
+
+   String allowableValues() default "";
+
+   String access() default "";
+
+   String notes() default "";
+
+    String dataType() default "";
+
+   boolean required() default false;
+
+   int position() default 0;
+
+   boolean hidden() default false;
+
+   String example() default "";
+
+   @Deprecated
+    boolean readOnly() default false;
+
+   AccessMode accessMode() default AccessMode.AUTO;
+
+
+   String reference() default "";
+
+   boolean allowEmptyValue() default false;
+
+   Extension[] extensions() default @Extension(properties = @ExtensionProperty(name = "", value = ""));
+
+    enum AccessMode {
+        AUTO,
+        READ_ONLY,
+        READ_WRITE;
+    }
+}
+```
