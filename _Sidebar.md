@@ -15,18 +15,26 @@
     	- [vue项目结构](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#vue%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84)
     	- [vue组件结构](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#vue%E7%BB%84%E4%BB%B6%E7%BB%93%E6%9E%84)
     	- [国际化](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%9B%BD%E9%99%85%E5%8C%96)
+			- [安装i18n](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%AE%89%E8%A3%85i18n)
+			- [使用i18n](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%AE%89%E8%A3%85i18n)
+			- [优化国际化配置](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E4%BC%98%E5%8C%96%E5%9B%BD%E9%99%85%E5%8C%96%E9%85%8D%E7%BD%AE)
     	- [注册页面实现](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%B3%A8%E5%86%8C%E9%A1%B5%E9%9D%A2%E5%AE%9E%E7%8E%B0)
     	- [数据绑定](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%95%B0%E6%8D%AE%E7%BB%91%E5%AE%9A)
     	- [属性计算和监听](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%B1%9E%E6%80%A7%E7%9B%91%E5%90%AC%E5%92%8C%E5%A4%84%E7%90%86)
     	- [事件处理](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86)
 		- [倒计时按钮](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%80%92%E8%AE%A1%E6%97%B6%E6%8C%89%E9%92%AE)
-    	- 发起网络请求
-    	- 组件使用
-	- Spring Boot部分
-    	- Reactive接口添加
-    	- 集成swagger
-    	- Reactive接口单元测试
-#
+    	- [发起网络请求](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E5%8F%91%E8%B5%B7%E7%BD%91%E7%BB%9C%E8%AF%B7%E6%B1%82)
+    	- [组件使用](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E4%BD%BF%E7%94%A8%E7%BB%84%E4%BB%B6)
+	- [Spring Boot部分](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#spring-boot%E9%83%A8%E5%88%86)
+    	- [Reactive接口添加](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#reactive%E6%8E%A5%E5%8F%A3%E6%B7%BB%E5%8A%A0)
+    	- [Reactive接口单元测试](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#reactive%E6%8E%A5%E5%8F%A3%E5%8D%95%E5%85%83%E6%B5%8B%E8%AF%95)
+    	- [集成swagger](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E9%9B%86%E6%88%90swagger)
+			- [添加swagger依赖](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%B7%BB%E5%8A%A0swagger%E4%BE%9D%E8%B5%96)
+			- [配置swagger](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E9%85%8D%E7%BD%AEswagger)
+			- [接口添加文档注解](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%8E%A5%E5%8F%A3%E6%B7%BB%E5%8A%A0%E6%96%87%E6%A1%A3%E6%B3%A8%E8%A7%A3)
+			- [接口文档预览](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%8E%A5%E5%8F%A3%E6%96%87%E6%A1%A3%E9%A2%84%E8%A7%88)
+			- [swagger注解说明](https://github.com/erzhiqianyi/yitian-blog/wiki/Register#%E6%B3%A8%E8%A7%A3%E8%AF%B4%E6%98%8E)
+
 - [Login](Login)
 	- [login page](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#login-page)
 		- [vue page structure](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#vue-page-structure)
