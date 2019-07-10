@@ -10,7 +10,13 @@
         - [使用 router](#使用-router)
         - [router-view](#router-view)
     - [封装axios](#封装axios)
+        - [axios配置](#axios配置])
+        - [请求拦截器](#请求拦截器)
+        - [返回结果拦截器](#返回结果拦截器)
+        - [使用api](#使用api)
+    - [mock数据](#mock数据)
 - [Spring Boot部分](#Spring-Boot部分)
+    - [统一返回结果](#统一返回结果)
     - [登录接口](#登录接口)
 
 ## vue部分
@@ -472,43 +478,161 @@ export function getToen(){
 这里有个问题，登录密码是明文传输，可能会被拦截窃取。可以用https或者前端加密，后端再解密。
 
 #### 返回结果拦截器
-发送请求时，请求不一定会成功，要统一处理返回结果，如服务器异常、网络断开、token过期、服务端返回结果统一处理。
+发送请求时，请求不一定会成功，要统一处理返回结果，如服务器异常、网络断开、token过期、服务端返回结果统一处理,并统一提示。
 ```js
 // 返回拦截器
 request.interceptors.response.use(
-  /**
-   * 根据需求返回response, 具体业务逻辑不应该再处理HTTP状态，直接返回业务所需结果。 
-   * 如果业务需要http信息，如返回头，状态码等，则直接返回  response => response
-   * 服务端返回结果应该要统一。
-  */
+    /**
+     * 根据需求返回response, 具体业务逻辑不应该再处理HTTP状态，直接返回业务所需结果。
+     * 如果业务需要http信息，如返回头，状态码等，则直接返回  response => response
+     * 服务端返回结果应该要统一。
+     */
 
-  /**
-   * 根据服务端返回结果进行处理，可以根据HTTP状态码或自定义状态码判断
-   * 后端统一返回结果格式为 
-   * {
-   *    "code":20000,//服务端自定义代码
-   *    "msg":"请求成功",//返回信息 
-   *    "data": "成功"// 业务所需数据
-   * }
-   */
-  response => {
-    //请求成  response.status == 200
-    const res = response.data
-    if (res.code !== 20000) {
-      //请求失败，可以统一弹出提示，或自定义提示
-      return Promise.reject(res.msg || 'error')
-    } else {
-      return res.data
+    /**
+     * 根据服务端返回结果进行处理，可以根据HTTP状态码或自定义状态码判断
+     * 后端统一返回结果格式为
+     * {
+     *    "code":20000,//服务端自定义代码
+     *    "msg":"请求成功",//返回信息
+     *    "data": "成功"// 业务所需数据
+     * }
+     */
+    response => {
+        //请求成  response.status == 200
+        const res = response.data
+        if (res.code !== 0) {
+            //请求失败，可以统一弹出提示，或自定义提示
+            Message({
+                message: res.msg,
+                type: 'error',
+                duration: 5 * 1000
+            })
+            return Promise.reject(res.msg || 'error')
+        } else {
+            return res.data;
+        }
+    },
+    error => {
+        //请求失败
+        //请求错误，弹出提示
+        Message({
+            message: i18n.t('feedback.system_error'),
+            type: 'error',
+            duration: 5 * 1000
+        })
+        return Promise.reject(error)
     }
-  },
-  error => {
-    //请求失败
-    console.log('err' + error) // for debug
-    return Promise.reject(error)
-  }
 )
 ```
+#### 使用api
+在 ```auth.js``` 中引入封装好的 ```http.js```
+```auth.js```
+```js
+import request from '@/utils/http'
+//密码登录
+export function loginByPassword(data) {
+    return request({
+        url: '/api/auth/login/password',
+        method: 'post',
+        data
+    })
+}
 
+//邮箱注册
+export function registerByEmail(data) {
+    return request({
+        url: '/api/auth/register/email',
+        method: 'post',
+        data
+    })
+}
+```
+在组件中使用封装好的axios。
+
+```js
+<script>
+  import {registerByEmail} from '@/api/auth'
+  export default {
+        name: "Register",
+        methods: {
+            doRegister(formName) {
+               registerByEmail(this.register).then(data => {
+                    console.log("注册成功")
+                }).catch(error => {
+                    console.log("注册失败")
+                });
+
+            },
+        }
+    }
+</script>
+```
+
+### mock数据
 
 ## Spring Boot部分
+### 统一返回结果
+由于前端要统一处理返回结果，所以后台返回数据格式要统一。需要返回状态，处理信息和业务所需数据(很早之前看过一个教程，人家把这个叫做高可用响应结果)。
+```ResponseResult.java```
+```java
+@ApiModel
+public class ResponseResult<T> {
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_RESULT_CODE)
+    private int code;
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_RESULT_MSG)
+    private String msg;
+
+    @ApiModelProperty(value = SwaggerConstant.PROPERTY_RESULT_DATA)
+    private T data;
+
+    public ResponseResult() {
+    }
+
+    public ResponseResult(int code, String msg, T data) {
+        this.code = code;
+        this.msg = msg;
+        this.data = data;
+    }
+
+    public static <T> ResponseResult<T> success(T data) {
+        return new ResponseResult(0, null, data);
+    }
+
+
+    public int getCode() {
+        return code;
+    }
+
+    public String getMsg() {
+        return msg;
+    }
+
+    public T getData() {
+        return data;
+    }
+}
+```
 ### 登录接口
+```LoginController.java```
+```java
+@RestController
+@RequestMapping("/api/auth")
+@Log4j2
+@Api(tags = SwaggerConstant.TAG_LOGIN)
+public class LoginController {
+
+    @PostMapping("login/password")
+    @ApiOperation(
+            value = SwaggerConstant.VALUE_LOGIN_EMAIL,
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = User.class
+    )
+    public Mono<ResponseResult<User>> registerByEmail(@RequestBody PasswordLoginRequest request) {
+        return Mono.just(ResponseResult.success(new User(request)));
+    }
+
+}
+```
