@@ -10,7 +10,7 @@
         - [使用 router](#使用-router)
         - [router-view](#router-view)
     - [封装axios](#封装axios)
-        - [axios配置](#axios配置])
+        - [axios配置](#axios配置)
         - [请求拦截器](#请求拦截器)
         - [返回结果拦截器](#返回结果拦截器)
         - [使用api](#使用api)
@@ -569,6 +569,7 @@ export function registerByEmail(data) {
 ```
 
 ### mock数据
+研究了下各种mock方案，感觉目前实现起来有点困难，以后再实现纯前端mock。
 
 ## Spring Boot部分
 ### 统一返回结果
