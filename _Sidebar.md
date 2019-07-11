@@ -51,5 +51,5 @@
 	- [Spring Boot部分](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#spring-boot%E9%83%A8%E5%88%86)
     	- [统一返回结果](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#%E7%BB%9F%E4%B8%80%E8%BF%94%E5%9B%9E%E7%BB%93%E6%9E%9C)
     	- [登录接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Login#%E7%99%BB%E5%BD%95%E6%8E%A5%E5%8F%A3)
-
-
+- [数据库配置](#Persistence)
+	- [VO,DTO,BO,PO迷思](#VO,DTO,BO,PO迷思)
