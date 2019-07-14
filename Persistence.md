@@ -8,7 +8,7 @@
     - [配置数据库连接属性](配置数据库连接属性)
     - [添加mapper](#添加mapper)
     - [测试mapper](#测试mapper)
-- [MyBatis Generator生成代码](MyBatis-Generator生成代码)
+- [MyBatis Generator生成代码](#MyBatis-Generator生成代码)
     - [添加Mybatis Generator 插件](#添加Mybatis-Generator-插件)
     - [配置Mybatis Genenatr 插件](#配置Mybatis-Genenatr-插件)
 - [reactive-jdbc](#reactive-jdbc)
