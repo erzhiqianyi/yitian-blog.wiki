@@ -12,6 +12,10 @@
     - [添加Mybatis Generator 插件](#添加Mybatis-Generator-插件)
     - [配置Mybatis Genenatr 插件](#配置Mybatis-Genenatr-插件)
 - [reactive-jdbc](#reactive-jdbc)
+    - [配置线程调度器](#配置线程调度器)
+    - [添加响应式接口](#添加响应式接口)
+    - [测试响应式接口](#测试响应式接口)
+
 ## 数据库创建
 使用mysql数据库。
 ### 创建数据库
@@ -375,7 +379,16 @@ mvn mybatis-generator:generate
 ```
 [INFO] BUILD SUCCESS
 ```
-则说明生成成功。
+则说明生成成功,注意在启动类中定义 mapper 扫码路径 
+```BlogApplication.java```
+
+```java
+@SpringBootApplication
+@MapperScan({"com.erzhiqianyi.blog.dao.mapper.user"})
+public class BlogApplication {
+}
+```
+
 ```UserEntity.java```
 ```java
 import java.io.Serializable;
@@ -1565,4 +1578,139 @@ public class UserMapperProvider {
 }
 ```
 ## reactive-jdbc
+项目使用 ```Webflux``` 实现响应式编程，但是目前的 ```jdbc``` 还是阻塞的，Spring 提供的 [Spring Data R2DBC](https://spring.io/projects/spring-data-r2dbc) 暂时不支持 Mysql 。第三方的实现有 [rxjava2-jdbc](https://github.com/davidmoten/rxjava2-jdbc)。也可以自己封装一个，我选择自己封装一个，在mybatis生成的代码基础上封装一个。
 
+封装的核心是在不同的线程上调度阻塞任务。
+### 配置线程调度器
+关于 ```Scheduler```, 参考[Reactor调度器与线程模型——响应式Spring的道法术器](https://blog.51cto.com/liukang/2093683)。
+在启动类中定义 ```Scheduler```
+```BlogApplication.java```
+```java
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import reactor.core.scheduler.Scheduler;
+import reactor.core.scheduler.Schedulers;
+
+import java.util.concurrent.Executors;
+
+@SpringBootApplication
+@MapperScan({"com.erzhiqianyi.blog.dao.mapper.user"})
+public class BlogApplication {
+
+    @Value("${spring.datasource.maximum-pool-size}")
+    private int connectionPoolSize;
+
+    @Bean
+    public Scheduler jdbcScheduler() {
+        return Schedulers.fromExecutor(Executors.newFixedThreadPool(connectionPoolSize));
+    }
+
+    public static void main(String[] args) {
+        SpringApplication.run(BlogApplication.class, args);
+    }
+
+}
+```
+
+### 添加响应式接口
+新建响应式接口，封装mapper。
+```UserRepository.java```
+```java
+import com.erzhiqianyi.blog.dao.entity.user.UserEntity;
+import reactor.core.publisher.Mono;
+
+public interface UserRepository {
+    //查询单个，返回Mono
+    Mono<UserEntity> findUserById(Integer id);
+}
+
+```
+
+```UserRepositoryImpl.java```
+```java
+import com.erzhiqianyi.blog.dao.entity.user.UserEntity;
+import com.erzhiqianyi.blog.dao.mapper.user.UserMapper;
+import com.erzhiqianyi.blog.dao.reactor.user.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Scheduler;
+
+@Service
+public class UserRepositoryImpl implements UserRepository {
+
+    //执行sql的线程调度器
+    @Autowired
+    @Qualifier("jdbcScheduler")
+    private Scheduler jdbcScheduler;
+
+    //阻塞式mapper
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    public Mono<UserEntity> findUserById(Integer id) {
+        return Mono.justOrEmpty(id)
+                .map(userId -> userMapper.selectByPrimaryKey(id))
+                .subscribeOn(jdbcScheduler);//切换线程执行环境,指定线程在jdbc调度器上执行
+    }
+}
+```
+### 测试响应式接口
+```UserRepositoryImplTest.java```
+```java
+import com.erzhiqianyi.blog.BlogApplication;
+import com.erzhiqianyi.blog.dao.entity.user.UserEntity;
+import com.erzhiqianyi.blog.dao.reactor.user.UserRepository;
+import lombok.extern.log4j.Log4j2;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
+import reactor.test.StepVerifier;
+
+@SpringBootTest(classes = BlogApplication.class)
+@RunWith(SpringRunner.class)
+@Log4j2
+public class UserRepositoryImplTest {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Test
+    public void findUserById() {
+        StepVerifier.create(
+                userRepository.findUserById(1)
+                        .map(UserEntity::getUsername)
+        )
+                .expectNext("admin")
+                .expectComplete()
+                .verify();//验证之前什么都不会执行，如果不执行verify(),不会连接数据库去查询数据。
+    }
+}
+```
+
+可以将 ```verify()``` 注释掉，将日志级别设为 ```debug``` ，看打印出来的日志。
+```yml
+logging:
+  level:
+    com:
+      erzhiqianyi:
+        blog: debug
+```
+未开启 verify() 日志如下
+![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/log_without_verify.PNG?raw=true)
+
+开启 verify() 日志如下
+![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/log_with_verify.PNG?raw=true)
+
+
+直接测试 UserMapper.selectByPrimaryKey() ,日志如下
+![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/log_bllok_jdbc.PNG?raw=true)
+
+发现直接运行 Mapper,所有操作都是 ```Main```线程上。经过封装后，sql查询不是在 ```Main``` 线程上，而是 ```pool-1-thread-1``` 上。

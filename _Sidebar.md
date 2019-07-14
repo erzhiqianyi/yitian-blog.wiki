@@ -62,5 +62,5 @@
     	- [测试mapper](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B5%8B%E8%AF%95mapper)
 	- [MyBatis Generator生成代码](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#mybatis-generator%E7%94%9F%E6%88%90%E4%BB%A3%E7%A0%81)
     	- [添加Mybatis Generator 插件](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B7%BB%E5%8A%A0mybatis-generator-%E6%8F%92%E4%BB%B6)
-    	- [配置Mybatis Genenatr 插件](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E9%85%8D%E7%BD%AEmybatis-genenatr-%E6%8F%92%E4%BB%B6
+    	- [配置Mybatis Genenatr 插件](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E9%85%8D%E7%BD%AEmybatis-genenatr-%E6%8F%92%E4%BB%B6)
 - [reactive-jdbc](#reactive-jdbc)
