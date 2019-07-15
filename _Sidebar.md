@@ -67,5 +67,5 @@
     	- [配置线程调度器](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E9%85%8D%E7%BD%AE%E7%BA%BF%E7%A8%8B%E8%B0%83%E5%BA%A6%E5%99%A8)
     	- [添加响应式接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B7%BB%E5%8A%A0%E5%93%8D%E5%BA%94%E5%BC%8F%E6%8E%A5%E5%8F%A3)
     	- [测试响应式接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B5%8B%E8%AF%95%E5%93%8D%E5%BA%94%E5%BC%8F%E6%8E%A5%E5%8F%A3)
-- [简单注册和登录](#SimpleRegisterAndLogin)
+- [简单注册和登录](SimpleRegisterAndLogin)
 
