@@ -63,9 +63,9 @@
 	- [MyBatis Generator生成代码](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#mybatis-generator%E7%94%9F%E6%88%90%E4%BB%A3%E7%A0%81)
     	- [添加Mybatis Generator 插件](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B7%BB%E5%8A%A0mybatis-generator-%E6%8F%92%E4%BB%B6)
     	- [配置Mybatis Genenatr 插件](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E9%85%8D%E7%BD%AEmybatis-genenatr-%E6%8F%92%E4%BB%B6)
-- [reactive-jdbc](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#reactive-jdbc)
-    - [配置线程调度器](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E9%85%8D%E7%BD%AE%E7%BA%BF%E7%A8%8B%E8%B0%83%E5%BA%A6%E5%99%A8)
-    - [添加响应式接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B7%BB%E5%8A%A0%E5%93%8D%E5%BA%94%E5%BC%8F%E6%8E%A5%E5%8F%A3)
-    - [测试响应式接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B5%8B%E8%AF%95%E5%93%8D%E5%BA%94%E5%BC%8F%E6%8E%A5%E5%8F%A3)
-
+	- [reactive-jdbc](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#reactive-jdbc)
+    	- [配置线程调度器](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E9%85%8D%E7%BD%AE%E7%BA%BF%E7%A8%8B%E8%B0%83%E5%BA%A6%E5%99%A8)
+    	- [添加响应式接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B7%BB%E5%8A%A0%E5%93%8D%E5%BA%94%E5%BC%8F%E6%8E%A5%E5%8F%A3)
+    	- [测试响应式接口](https://github.com/erzhiqianyi/yitian-blog/wiki/Persistence#%E6%B5%8B%E8%AF%95%E5%93%8D%E5%BA%94%E5%BC%8F%E6%8E%A5%E5%8F%A3)
+- [简单注册和登录](#SimpleRegisterAndLogin)
 
