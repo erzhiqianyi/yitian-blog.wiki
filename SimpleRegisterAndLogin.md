@@ -349,5 +349,57 @@ public class IpAddressValidator implements ConstraintValidator<IpAddress, String
 - 在Controller里处
 - 全局切面处理 Controller 级别的 ```ConstraintViolationExceptions``` 异常和Request body级别的```MethodArgumentNotValidExceptions``` 异常。
 
+推荐使用全局切面处理 Controller 级别的异常。
+
+项目使用 ```WebFlux``` , ```MethodArgumentNotValidExceptions``` 要用```WebExchangeBindException``` 代替。返回结果为 ```Mono```
+```WebExchangeBindExceptionHandler.java```
+```java
+import com.erzhiqianyi.blog.model.vo.ResponseResult;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.support.WebExchangeBindException;
+import reactor.core.publisher.Mono;
+
+@RestControllerAdvice
+public class WebExchangeBindExceptionHandler {
+    @ResponseStatus(value = HttpStatus.OK, reason = "Resource not found")
+    @ExceptionHandler(WebExchangeBindException.class)
+    public Mono<ResponseResult> methodArgumentNotValidException(WebExchangeBindException ex) {
+        return Mono.just(ex)
+                .map(WebExchangeBindException::getBindingResult)
+                .map(BindingResult::getFieldError)
+                .map(FieldError::getDefaultMessage)
+                .map(message -> ResponseResult.badRequest(message));
+    }
+}
+```
+
+```ConstraintViolationExceptionHandler.java```
+```java
+import com.erzhiqianyi.blog.model.vo.ResponseResult;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import reactor.core.publisher.Mono;
+
+import javax.validation.ConstraintViolationException;
+
+@RestControllerAdvice
+public class ConstraintViolationExceptionHandler {
+    @ResponseStatus(value = HttpStatus.OK, reason = "Resource not found")
+    @ExceptionHandler(ConstraintViolationException.class)
+    public Mono<ResponseResult> methodArgumentNotValidException(ConstraintViolationException ex) {
+        return Mono.just(ex)
+                .map(ConstraintViolationException::getConstraintViolations)
+                .map(constraintViolations -> constraintViolations.stream().findFirst().get())
+                .map(constraintViolation -> ResponseResult.badRequest(constraintViolation.getMessage()));
+    }
+}
+```
 
 ## Mono和Flux基本操作

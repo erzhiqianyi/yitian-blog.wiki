@@ -76,6 +76,6 @@
             	- [验证RequestBody参数](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E9%AA%8C%E8%AF%81requestbody%E5%8F%82%E6%95%B0)
             	- [验证path变量](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E9%AA%8C%E8%AF%81path%E5%8F%98%E9%87%8F)
         	- [常用注解](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E5%B8%B8%E7%94%A8%E6%B3%A8%E8%A7%A3)
-    	- [自定义规则](#https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%A7%84%E5%88%99)
+    	- [自定义规则](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%A7%84%E5%88%99)
     	- [统一处理校验错误](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E7%BB%9F%E4%B8%80%E5%A4%84%E7%90%86%E6%A0%A1%E9%AA%8C%E9%94%99%E8%AF%AF)
 	- [Mono和Flux基本操作](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#mono%E5%92%8Cflux%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C)
