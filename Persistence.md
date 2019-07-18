@@ -367,7 +367,10 @@ spring-boot-blog\src\main\resources\generatorConfig.xml does not exist -> [Help 
                enableSelectByExample="true"
                enableUpdateByExample="true"
                enableUpdateByPrimaryKey="true"
-               enableDeleteByExample="false"/>
+               enableDeleteByExample="false">
+               <!--  插入数据时返回自增组件 -->
+             <generatedKey column="id" sqlStatement="MySql" identity="true"/>
+        </table>
     </context>
 </generatorConfiguration>
 ```
