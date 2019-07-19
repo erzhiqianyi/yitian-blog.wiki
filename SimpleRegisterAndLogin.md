@@ -12,7 +12,12 @@
     - [自定义规则](#自定义规则)
     - [分组校验](#分组校验)
     - [统一处理校验错误](#统一处理校验错误)
+- [用户增删改查](#用户增删改查)
+    - [用户表修改](#用户表修改)
+    - [模拟注册](#模拟注册)
+    - [模拟登录](#模拟登录)
 - [Mono和Flux基本操作](#Mono和Flux基本操作)
+- [统一返回结果优化](#统一返回结果优化)
 ## vo/dto/do/po迷思
 老实说，我目前维护的几个项目vo/dto/do/po区分不明显，有2-3个项目，在我来接手之前，从数据库都视图，用的几乎都是Ibatis Genenator(对，还是用ibatis)生成的数据库表对象(大概是PO)。刚开始接手时，由于不熟悉项目，也是照前人的方式操作。但是这种方式操作起来很不方便，我有时会在PO写一些业务逻辑。那时候业务不稳定，时不时就要加个字段，用Ibatis Genenator重新生成代码后，在PO里写的业务就被覆盖了，要找下svn记录，恢复一下。这种操作不行。我想了下，可以另外再新建一个对象，业务逻辑写在这个对象里，视图用的数据也直接用这个对象，不需要用数据库对象。这样，改动了数据库字段，也不会影响已经写好的业务逻辑。但是视图直接用业务对象，返回json数据时，有些数据并不需要返回，采取的解决方案是json序列化时加上```igonre```注解，不序列化。
 
@@ -401,5 +406,159 @@ public class ConstraintViolationExceptionHandler {
     }
 }
 ```
+## 用户增删改查
+实现用户增删改查接口，并和前端对接。
+### 用户表修改
+用户表添加一个状态字段，表示用户状态。使用 ```ALTER``` 修改表结构。
+```sql
+ALTER  TABLE user  ADD status varchar(20) NOT NULL COMMENT '用户状态'
+```
 
+查看表结构 
+```sql
+show create table user;
+```
+
+```sql
+ CREATE TABLE `user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL COMMENT '用户名',
+  `email` varchar(50) NOT NULL COMMENT '邮箱',
+  `password` varchar(300) NOT NULL COMMENT '密码',
+  `create_at` bigint(13) NOT NULL,
+  `update_at` bigint(13) NOT NULL,
+  `create_by` int(11) NOT NULL,
+  `update_by` int(11) NOT NULL,
+  `status` varchar(20) NOT NULL COMMENT '用户状态',
+  PRIMARY KEY (`id`),
+  KEY `email` (`email`),
+  KEY `username` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci 
+```
+修改表结构后，要重新生成相应持久层代码。
+
+### 模拟注册
+暂时不处理注册其他逻辑，简单实现新增用户。接收到前端数据后，保存到数据库中。
+[api接口](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/controller/auth/RegisterController.java)
+```java
+    @Autowired
+    private UserService userService;
+
+    @PostMapping("register/email")
+    @ApiOperation(
+            value = SwaggerConstant.VALUE_REGISTER_BY_EMAIL,
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = UserVo.class
+    )
+    public Mono<ResponseResult<UserVo>> registerByEmail(@RequestBody @Valid EmailRegisterRequest request) {
+        return userService.addUser(new UserDto(request))
+                // service 成返回dto对象,api接口根据前端需要转换成响应vo对象
+                .map(UserVo::new)
+                // 转换成统一返回结果
+                .map(userVo -> ResponseResult.success(userVo));
+    }
+```
+[service接口实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/service/user/impl/UserServiceImpl.java)
+
+```java
+    @Autowired
+    private UserRepository userRepository;
+
+    @Override
+    public Mono<UserDto> addUser(UserDto addDto) {
+        //不做其他业务处理，直接保存到数据库中。
+        return userRepository.addUser(addDto);
+    }
+
+```
+[repository实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/dao/reactor/user/impl/UserRepositoryImpl.java)
+```java
+    @Autowired
+    @Qualifier("jdbcScheduler")
+    private Scheduler jdbcScheduler;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    public Mono<UserDto> addUser(UserDto user) {
+        //持久层接收dto对象
+        return Mono.just(user)
+        //dto对象转换成po对象
+                .map(UserDto::toAddEntity)
+        //执行保存
+                .map(userEntity -> {
+                    userMapper.insert(userEntity);
+                    return new UserDto(userEntity);
+                })
+        //将操作分配到线程池去操作
+                .subscribeOn(jdbcScheduler);
+    }
+
+```
+注册返回结果,注册成功，返回用户名和邮箱。
+![注册结果]()
+### 模拟登录
+[api接口](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/controller/auth/LoginController.java)
+```java
+    @Autowired
+    private UserService userService;
+
+    @PostMapping("login/password")
+    @ApiOperation(
+            value = SwaggerConstant.VALUE_LOGIN_EMAIL,
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = UserVo.class
+    )
+    public Mono<ResponseResult<UserVo>> loginByEmail(@RequestBody @Valid PasswordLoginRequest request) {
+        //api接口接收vo对象，并转成dto传入service 
+        return userService.login(new UserDto(request))
+        //service接口饭后dto对象
+                .map(UserVo::new)
+                .map(userVo -> ResponseResult.success(userVo));
+    }
+```
+[service接口实现]()
+
+```java
+    @Autowired
+    private UserRepository userRepository;
+
+    @Override
+    public Mono<UserDto> addUser(UserDto addDto) {
+        //不做其他业务处理，直接保存到数据库中。
+        return userRepository.addUser(addDto);
+    }
+
+```
+[repository实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/dao/reactor/user/impl/UserRepositoryImpl.java)
+```java
+    @Autowired
+    @Qualifier("jdbcScheduler")
+    private Scheduler jdbcScheduler;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    public Mono<UserDto> addUser(UserDto user) {
+        //持久层接收dto对象
+        return Mono.just(user)
+        //dto对象转换成po对象
+                .map(UserDto::toAddEntity)
+        //执行保存
+                .map(userEntity -> {
+                    userMapper.insert(userEntity);
+                    return new UserDto(userEntity);
+                })
+        //将操作分配到线程池去操作
+                .subscribeOn(jdbcScheduler);
+    }
+
+```
+注册返回结果,注册成功，返回用户名和邮箱。
+![注册结果]()
 ## Mono和Flux基本操作
+## 统一返回结果优化
