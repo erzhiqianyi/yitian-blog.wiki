@@ -84,3 +84,4 @@
     	- [模拟登录](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E6%A8%A1%E6%8B%9F%E7%99%BB%E5%BD%95)
     	- [模拟删除](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E6%A8%A1%E6%8B%9F%E5%88%A0%E9%99%A4)
     	- [模拟修改](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E6%A8%A1%E6%8B%9F%E4%BF%AE%E6%94%B9)
+- [统一返回结果优化](ResponseBodyAdvice)
