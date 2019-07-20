@@ -16,6 +16,8 @@
     - [用户表修改](#用户表修改)
     - [模拟注册](#模拟注册)
     - [模拟登录](#模拟登录)
+    - [模拟删除](模拟删除)
+    - [模拟修改](模拟修改)
 - [Mono和Flux基本操作](#Mono和Flux基本操作)
 - [统一返回结果优化](#统一返回结果优化)
 ## vo/dto/do/po迷思
@@ -498,7 +500,7 @@ show create table user;
 
 ```
 注册返回结果,注册成功，返回用户名和邮箱。
-![注册结果]()
+![注册结果](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/register_result.JPG?raw=true)
 ### 模拟登录
 [api接口](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/controller/auth/LoginController.java)
 ```java
@@ -520,20 +522,21 @@ show create table user;
                 .map(userVo -> ResponseResult.success(userVo));
     }
 ```
-[service接口实现]()
+[service接口实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/service/user/impl/UserServiceImpl.java)
 
 ```java
     @Autowired
     private UserRepository userRepository;
 
     @Override
-    public Mono<UserDto> addUser(UserDto addDto) {
-        //不做其他业务处理，直接保存到数据库中。
-        return userRepository.addUser(addDto);
+    public Mono<UserDto> login(UserDto userDto) {
+        return userRepository.findUserByEmail(userDto.getEmail())
+                .filter(user -> user.getPassword().equalsIgnoreCase(userDto.getPassword()));
     }
 
 ```
 [repository实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/dao/reactor/user/impl/UserRepositoryImpl.java)
+下面这段代码有个问题，如果用户不存存在，会返回空值，导致前端获取的结果为空。后续再处理用户不存在的情况。
 ```java
     @Autowired
     @Qualifier("jdbcScheduler")
@@ -543,22 +546,32 @@ show create table user;
     private UserMapper userMapper;
 
     @Override
-    public Mono<UserDto> addUser(UserDto user) {
-        //持久层接收dto对象
-        return Mono.just(user)
-        //dto对象转换成po对象
-                .map(UserDto::toAddEntity)
-        //执行保存
-                .map(userEntity -> {
-                    userMapper.insert(userEntity);
-                    return new UserDto(userEntity);
+    public Mono<UserDto> findUserByEmail(String email) {
+        return Mono.justOrEmpty(email)
+                //转换成查询条件
+                .map(userEmail -> {
+                    UserEntityExample example = new UserEntityExample();
+                    example.createCriteria().andEmailEqualTo(userEmail);
+                    return example;
                 })
-        //将操作分配到线程池去操作
+                //执行查询
+                .map(example -> userMapper.selectByExample(example))
+                //查询结果返回list,获取第一个结果
+                .map(userEntities -> userEntities.stream().findFirst())
+                //判断结果是否存在
+                .filter(Optional::isPresent)
+                //获取用户
+                .map(Optional::get)
+                //转成dto对象
+                .map(UserDto::new)
                 .subscribeOn(jdbcScheduler);
-    }
 
+    }
 ```
-注册返回结果,注册成功，返回用户名和邮箱。
-![注册结果]()
+登录返回结果,登录成功，返回用户名和邮箱。
+![登录结果](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/login_result.JPG?raw=true)
+
+### 模拟删除
+### 模拟修改
 ## Mono和Flux基本操作
 ## 统一返回结果优化
