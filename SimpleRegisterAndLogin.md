@@ -16,10 +16,8 @@
     - [用户表修改](#用户表修改)
     - [模拟注册](#模拟注册)
     - [模拟登录](#模拟登录)
-    - [模拟删除](模拟删除)
-    - [模拟修改](模拟修改)
-- [Mono和Flux基本操作](#Mono和Flux基本操作)
-- [统一返回结果优化](#统一返回结果优化)
+    - [模拟删除](#模拟删除)
+    - [模拟修改](#模拟修改)
 ## vo/dto/do/po迷思
 老实说，我目前维护的几个项目vo/dto/do/po区分不明显，有2-3个项目，在我来接手之前，从数据库都视图，用的几乎都是Ibatis Genenator(对，还是用ibatis)生成的数据库表对象(大概是PO)。刚开始接手时，由于不熟悉项目，也是照前人的方式操作。但是这种方式操作起来很不方便，我有时会在PO写一些业务逻辑。那时候业务不稳定，时不时就要加个字段，用Ibatis Genenator重新生成代码后，在PO里写的业务就被覆盖了，要找下svn记录，恢复一下。这种操作不行。我想了下，可以另外再新建一个对象，业务逻辑写在这个对象里，视图用的数据也直接用这个对象，不需要用数据库对象。这样，改动了数据库字段，也不会影响已经写好的业务逻辑。但是视图直接用业务对象，返回json数据时，有些数据并不需要返回，采取的解决方案是json序列化时加上```igonre```注解，不序列化。
 
@@ -572,6 +570,137 @@ show create table user;
 ![登录结果](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/login_result.JPG?raw=true)
 
 ### 模拟删除
+[api接口](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/controller/user/UserManagerController.java)
+```java
+    @Autowired
+    private UserService userService;
+
+    @DeleteMapping("/{id}")
+    @ApiOperation(
+            value = SwaggerConstant.VALUE_DELETE_USER,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = UserVo.class
+    )
+    public Mono<ResponseResult<UserVo>> deleteUser(@PathVariable("id") Integer id) {
+        return userService.deleteUser(id)
+                .map(UserVo::new)
+                .map(userVo -> ResponseResult.success(userVo));
+    } 
+```
+[service接口实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/service/user/impl/UserServiceImpl.java)
+
+```java
+    @Autowired
+    private UserRepository userRepository;
+
+    @Override
+    public Mono<UserDto> deleteUser(Integer id) {
+        //先查询用户
+        return userRepository.findUserById(id)
+                //用户存在，删除用户
+                .doOnNext(userDto -> userRepository.deleteUser(id));
+
+    }
+```
+[repository实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/dao/reactor/user/impl/UserRepositoryImpl.java)
+```java
+    @Autowired
+    @Qualifier("jdbcScheduler")
+    private Scheduler jdbcScheduler;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    public void deleteUser(Integer id) {
+        Mono.just(id)
+                .doOnNext(userId -> userMapper.deleteByPrimaryKey(id))
+                .subscribeOn(jdbcScheduler)
+                //订阅后，上面代码才会执行
+                .subscribe();
+    }
+
+```
+使用 ```swagger``` 测试删除功能
+运行项目，访问 [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) 
+
+![删除接口预览](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/swagger_del_pre.JPG?raw=true)
+
+点击 ```try it out``` 打开测试功能，输入参数，即可执行测试
+
+![执行删除操作](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/swagger_del_user.JPG?raw=true)
+
 ### 模拟修改
-## Mono和Flux基本操作
-## 统一返回结果优化
+[api接口](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/controller/user/UserManagerController.java)
+```java
+    @Autowired
+    private UserService userService;
+
+    @PutMapping("/{id}/status/{status}")
+    @ApiOperation(
+            value = SwaggerConstant.VALUE_EDIT_USER_STATUS,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = UserVo.class
+    )
+    public Mono<ResponseResult<UserVo>> updateUserStatus(@PathVariable("id") Integer id,
+                                                         @PathVariable("status") UserStatusEnum status) {
+        return userService.updateUserStatus(id, status)
+                .map(UserVo::new)
+                .map(userVo -> {
+                    //返回新状态
+                    userVo.setStatus(status);
+                    return userVo;
+                })
+                .map(userVo -> ResponseResult.success(userVo));
+    }
+ 
+```
+[service接口实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/service/user/impl/UserServiceImpl.java)
+
+```java
+    @Autowired
+    private UserRepository userRepository;
+
+    @Override
+    public Mono<UserDto> updateUserStatus(Integer userId, UserStatusEnum status) {
+        return userRepository
+                //先查找用户
+                .findUserById(userId)
+                //再执行修改
+                .doOnNext(userDto -> userRepository.updateUserStatus(userDto.getId(), status));
+    } 
+```
+[repository实现](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/main/java/com/erzhiqianyi/blog/dao/reactor/user/impl/UserRepositoryImpl.java)
+```java
+    @Autowired
+    @Qualifier("jdbcScheduler")
+    private Scheduler jdbcScheduler;
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    public void updateUserStatus(Integer userId, UserStatusEnum status) {
+        Mono.just(status)
+                
+                .map(newStatus -> {
+                    UserEntity entity = new UserEntity();
+                    entity.setStatus(newStatus.getStatus());
+                    entity.setId(userId);
+                    return entity;
+                })
+                //执行修改操作
+                .doOnNext(update -> userMapper.updateByPrimaryKeySelective(update))
+                .subscribeOn(jdbcScheduler)
+                .subscribe();
+    }
+
+```
+使用 ```swagger``` 测试修改功能
+运行项目，访问 [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) 
+
+![修改接口预览](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/swagger_edit_user_pre.JPG?raw=true)
+
+点击 ```try it out``` 打开测试功能，输入参数，即可执行测试
+
+![执行修改操作](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/swagger_edit_user_result.JPG?raw=true)
