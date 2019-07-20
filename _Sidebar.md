@@ -85,3 +85,6 @@
     	- [模拟删除](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E6%A8%A1%E6%8B%9F%E5%88%A0%E9%99%A4)
     	- [模拟修改](https://github.com/erzhiqianyi/yitian-blog/wiki/SimpleRegisterAndLogin#%E6%A8%A1%E6%8B%9F%E4%BF%AE%E6%94%B9)
 - [统一返回结果优化](ResponseBodyAdvice)
+	- [为什么要优化统一返回结果](https://github.com/erzhiqianyi/yitian-blog/wiki/ResponseBodyAdvice#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E4%BC%98%E5%8C%96%E7%BB%9F%E4%B8%80%E8%BF%94%E5%9B%9E%E7%BB%93%E6%9E%9C)
+	- [使用ResponseBodyAdvice](https://github.com/erzhiqianyi/yitian-blog/wiki/ResponseBodyAdvice#%E4%BD%BF%E7%94%A8responsebodyadvice)
+	- [使用ResponseBodyResultHandler](https://github.com/erzhiqianyi/yitian-blog/wiki/ResponseBodyAdvice#%E4%BD%BF%E7%94%A8responsebodyresulthandler)
