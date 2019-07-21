@@ -10,6 +10,14 @@
     - [使用检查点](#使用检查点)
     - [日志记录](#日志记录)
 - [操作符](#操作符)
+    - [创建序列](#创建序列)
+    - [转换序列](#转换序列)
+    - [只读序列](#只读序列)
+    - [过虑序列](#过虑序列)
+    - [错误处理](#错误处理)
+    - [基于时间的操作](#基于时间的操作)
+    - [拆分Flux](#拆分Flux)
+    - [回到同步的世界](#回到同步的世界)
 - [调度器](#调度器)
 - [消息处理](#消息处理)
 - [参考内容](#参考内容)
@@ -291,7 +299,6 @@ StepVerifier.create(T<Publisher>).{expectations...}.verify()
 ```
 
 ### 调试
-[本部分源码](https://github.com/erzhiqianyi/yitian-blog/blob/master/spring-boot-blog/src/test/java/com/erzhiqianyi/blog/dao/reactor/basic/Part03Debug.java)
 一般如果程序出现问题，通常会去看 ```stack trace``` ,看是哪一部分代码出现了问题，是什么问题。 
 比如下面这段代码
 ```java
@@ -610,6 +617,291 @@ java.lang.IndexOutOfBoundsException: Source emitted more than one item
 	at com.intellij.rt.execution.junit.JUnitStarter.main(JUnitStarter.java:70)
 ```
 ### 操作符
+```Reactor Steam```作为一种，和 java8 中的 ```Stream``` 类似，提供了很多操作符，方便对流进行操作。
+操作符实践，可以参考官方提供的 [lite-rx-api-hands-on](https://github.com/reactor/lite-rx-api-hands-on/tree/master/src/test/java/io/pivotal/literx), 完成里面的todo ,然会执行test。
+#### 创建序列
+- 发出一个 T，已经有数据
+   ```java 
+   	public static <T> Mono<T> just(T data) {
+		return onAssembly(new MonoJust<>(data));
+	}
+   ```
+- 基于一个 Optional<T>
+  ```java
+  	public static <T> Mono<T> justOrEmpty(@Nullable Optional<? extends T> data) {
+		return data != null && data.isPresent() ? just(data.get()) : empty();
+	}
+  ```
+- 基于一个可能为 null 的 T
+ ```java
+	public static <T> Mono<T> justOrEmpty(@Nullable Optional<? extends T> data) {
+		return data != null && data.isPresent() ? just(data.get()) : empty();
+	}
+ ```
+- 发出一个 T，且还是由 just 方法返回, 但是“懒”创建的 
+ ```java
+	public static <T> Mono<T> fromSupplier(Supplier<? extends T> supplier) {
+		return onAssembly(new MonoSupplier<>(supplier));
+	}
+
+ ```
+ ```java
+    Mono.defer(Mono.just(T))
+ ```
+- 发出许多 T，可以明确列举出来
+ ```java
+ 	public static <T> Flux<T> just(T... data) {
+		return fromArray(data);
+	}
+ ```
+- 一个数组
+ ```java
+ 	public static <T> Flux<T> fromArray(T[] array) {
+		if (array.length == 0) {
+			return empty();
+		}
+		if (array.length == 1) {
+			return just(array[0]);
+		}
+		return onAssembly(new FluxArray<>(array));
+	}
+
+ ```
+- 一个集合或 iterable
+ ```java
+ 	public static <T> Flux<T> fromIterable(Iterable<? extends T> it) {
+		return onAssembly(new FluxIterable<>(it));
+	}
+ ```
+- 一个 Integer 的 range
+```java
+	public static Flux<Integer> range(int start, int count) {
+		if (count == 1) {
+			return just(start);
+		}
+		if (count == 0) {
+			return empty();
+		}
+		return onAssembly(new FluxRange(start, count));
+	}
+```
+- 一个 Stream 提供给每一个订阅
+```java
+	public static <T> Flux<T> fromStream(Stream<? extends T> s) {
+		Objects.requireNonNull(s, "Stream s must be provided");
+		return onAssembly(new FluxStream<>(() -> s));
+	}
+
+```
+- 一个 Supplier<T> 
+```java
+	public static <T> Mono<T> fromSupplier(Supplier<? extends T> supplier) {
+		return onAssembly(new MonoSupplier<>(supplier));
+	}
+
+```
+- 一个任务
+```java
+	public static <T> Mono<T> fromCallable(Callable<? extends T> supplier) {
+		return onAssembly(new MonoCallable<>(supplier));
+	}
+
+    public static <T> Mono<T> fromRunnable(Runnable runnable) {
+		return onAssembly(new MonoRunnable<>(runnable));
+	}
+
+```
+
+- 一个 CompletableFuture<T>
+```java
+	public static <T> Mono<T> fromFuture(CompletableFuture<? extends T> future) {
+		return onAssembly(new MonoCompletionStage<>(future));
+	}
+k
+```
+- 直接完成：empty
+```java
+	public static <T> Mono<T> empty() {
+		return MonoEmpty.instance();
+	}
+    public static <T> Flux<T> empty() {
+		return FluxEmpty.instance();
+	}
+```
+- 立即生成错误
+```java
+    public static <T> Mono<T> error(Throwable error) {
+		return onAssembly(new MonoError<>(error));
+	}
+
+	public static <T> Flux<T> error(Throwable error) {
+		return error(error, false);
+	}
+```
+- 什么都不做：never
+```java
+	public static <T> Mono<T> never() {
+		return MonoNever.instance();
+	}
+
+    public static <T> Flux<T> never() {
+		return FluxNever.instance();
+	}
+
+```
+- 订阅时才决定：defer
+```java
+	public static <T> Mono<T> defer(Supplier<? extends Mono<? extends T>> supplier) {
+		return onAssembly(new MonoDefer<>(supplier));
+	}
+
+  	public static <T> Flux<T> defer(Supplier<? extends Publisher<T>> supplier) {
+		return onAssembly(new FluxDefer<>(supplier));
+	}
+
+```
+- 依赖一个可回收的资源：using
+```java
+	public static <T, D> Mono<T> using(Callable<? extends D> resourceSupplier,
+			Function<? super D, ? extends Mono<? extends T>> sourceSupplier,
+			Consumer<? super D> resourceCleanup,
+			boolean eager) {
+		return onAssembly(new MonoUsing<>(resourceSupplier, sourceSupplier,
+				resourceCleanup, eager));
+	}
+
+    public static <T, D> Flux<T> using(Callable<? extends D> resourceSupplier, Function<? super D, ? extends
+			Publisher<? extends T>> sourceSupplier, Consumer<? super D> resourceCleanup) {
+		return using(resourceSupplier, sourceSupplier, resourceCleanup, true);
+	}
+
+```
+- 可编程地生成事件（可以使用状态）: 
+```java
+	public static <T> Flux<T> generate(Consumer<SynchronousSink<T>> generator) {
+		Objects.requireNonNull(generator, "generator");
+		return onAssembly(new FluxGenerate<>(generator));
+	}
+
+```
+- 异步（也可同步）的，每次尽可能多发出元素：
+```java
+    public static <T> Mono<T> create(Consumer<MonoSink<T>> callback) {
+	    return onAssembly(new MonoCreate<>(callback));
+	}
+
+    public static <T> Flux<T> create(Consumer<? super FluxSink<T>> emitter) {
+	    return create(emitter, OverflowStrategy.BUFFER);
+    }
+```
+#### 转换序列
+- 1对1地转化（比如字符串转化为它的长度）：
+```java
+    public final <R> Mono<R> map(Function<? super T, ? extends R> mapper) {
+		if (this instanceof Fuseable) {
+			return onAssembly(new MonoMapFuseable<>(this, mapper));
+		}
+		return onAssembly(new MonoMap<>(this, mapper));
+	}
+    
+    public final <V> Flux<V> map(Function<? super T, ? extends V> mapper) {
+		if (this instanceof Fuseable) {
+			return onAssembly(new FluxMapFuseable<>(this, mapper));
+		}
+		return onAssembly(new FluxMap<>(this, mapper));
+	}
+```
+- 类型转化
+```java
+    public final <E> Mono<E> cast(Class<E> clazz) {
+		Objects.requireNonNull(clazz, "clazz");
+		return map(clazz::cast);
+	}
+
+    public final <E> Flux<E> cast(Class<E> clazz) {
+		Objects.requireNonNull(clazz, "clazz");
+		return map(clazz::cast);
+	}
+```
+- 为了获得每个元素的序号
+```java
+	public final Flux<Tuple2<Long, T>> index() {
+		//noinspection unchecked
+		return index(TUPLE2_BIFUNCTION);
+	}
+```
+1对n地转化（如字符串转化为一串字符）：flatMap + 使用一个工厂方法
+1对n地转化可自定义转化方法和/或状态：handle
+对每一个元素执行一个异步操作（如对 url 执行 http 请求）：flatMap + 一个异步的返回类型为 Publisher 的方法
+…忽略一些数据：在 flatMap lambda 中根据条件返回一个 Mono.empty()
+…保留原来的序列顺序：Flux#flatMapSequential（对每个元素的异步任务会立即执行，但会将结果按照原序列顺序排序）
+…当 Mono 元素的异步任务会返回多个元素的序列时：Mono#flatMapMany
+我想添加一些数据元素到一个现有的序列：
+
+在开头添加：Flux#startWith(T...)
+在最后添加：Flux#concatWith(T...)
+我想将 Flux 转化为集合（一下都是针对 Flux 的）
+
+转化为 List：collectList，collectSortedList
+转化为 Map：collectMap，collectMultiMap
+转化为自定义集合：collect
+计数：count
+reduce 算法（将上个元素的reduce结果与当前元素值作为输入执行reduce方法，如sum） reduce
+…将每次 reduce 的结果立即发出：scan
+转化为一个 boolean 值：
+对所有元素判断都为true：all
+对至少一个元素判断为true：any
+判断序列是否有元素（不为空）：hasElements
+判断序列中是否有匹配的元素：hasElement
+我想合并 publishers…
+
+按序连接：Flux#concat 或 .concatWith(other)
+…即使有错误，也会等所有的 publishers 连接完成：Flux#concatDelayError
+…按订阅顺序连接（这里的合并仍然可以理解成序列的连接）：Flux#mergeSequential
+按元素发出的顺序合并（无论哪个序列的，元素先到先合并）：Flux#merge / .mergeWith(other)
+…元素类型会发生变化：Flux#zip / Flux#zipWith
+将元素组合：
+2个 Monos 组成1个 Tuple2：Mono#zipWith
+n个 Monos 的元素都发出来后组成一个 Tuple：Mono#zip
+在终止信号出现时“采取行动”：
+在 Mono 终止时转换为一个 Mono<Void>：Mono#and
+当 n 个 Mono 都终止时返回 Mono<Void>：Mono#when
+返回一个存放组合数据的类型，对于被合并的多个序列： 
+每个序列都发出一个元素时：Flux#zip
+任何一个序列发出元素时：Flux#combineLatest
+只取各个序列的第一个元素：Flux#first，Mono#first，mono.or 
+(otherMono).or(thirdMono)，`flux.or(otherFlux).or(thirdFlux)
+由一个序列触发（类似于 flatMap，不过“喜新厌旧”）：switchMap
+由每个新序列开始时触发（也是“喜新厌旧”风格）：switchOnNext
+我想重复一个序列：repeat
+
+…但是以一定的间隔重复：Flux.interval(duration).flatMap(tick -> myExistingPublisher)
+我有一个空序列，但是…
+
+我想要一个缺省值来代替：defaultIfEmpty
+我想要一个缺省的序列来代替：switchIfEmpty
+我有一个序列，但是我对序列的元素值不感兴趣：ignoreElements
+
+…并且我希望用 Mono 来表示序列已经结束：then
+…并且我想在序列结束后等待另一个任务完成：thenEmpty
+…并且我想在序列结束之后返回一个 Mono：Mono#then(mono)
+…并且我想在序列结束之后返回一个值：Mono#thenReturn(T)
+…并且我想在序列结束之后返回一个 Flux：thenMany
+我有一个 Mono 但我想延迟完成…
+
+…当有1个或N个其他 publishers 都发出（或结束）时才完成：Mono#delayUntilOther
+…使用一个函数式来定义如何获取“其他 publisher”：Mono#delayUntil(Function)
+我想基于一个递归的生成序列的规则扩展每一个元素，然后合并为一个序列发出：
+
+…广度优先：expand(Function)
+…深度优先：expandDeep(Function)
+--------------------- 
+#### 只读序列
+#### 过虑序列
+#### 错误处理
+#### 基于时间的操作
+#### 拆分 Flux
+#### 回到同步的世界
 ### 调度器
 ### 消息处理
 ### 参考文章
