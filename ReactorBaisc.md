@@ -795,7 +795,7 @@ k
     }
 ```
 #### 转换序列
-- 1对1地转化（比如字符串转化为它的长度）：
+- 1对1地转化（比如字符串转化为它的长度）
 ```java
     public final <R> Mono<R> map(Function<? super T, ? extends R> mapper) {
 		if (this instanceof Fuseable) {
@@ -830,42 +830,41 @@ k
 		return index(TUPLE2_BIFUNCTION);
 	}
 ```
-1对n地转化（如字符串转化为一串字符）：flatMap + 使用一个工厂方法
-1对n地转化可自定义转化方法和/或状态：handle
+- 1对n地转化（如字符串转化为一串字符）：
+    flatMap + 使用一个工厂方法
+- 1对n地转化可自定义转化方法和/或状态：handle
 对每一个元素执行一个异步操作（如对 url 执行 http 请求）：flatMap + 一个异步的返回类型为 Publisher 的方法
-…忽略一些数据：在 flatMap lambda 中根据条件返回一个 Mono.empty()
-…保留原来的序列顺序：Flux#flatMapSequential（对每个元素的异步任务会立即执行，但会将结果按照原序列顺序排序）
-…当 Mono 元素的异步任务会返回多个元素的序列时：Mono#flatMapMany
+- 忽略一些数据：在 flatMap lambda 中根据条件返回一个 Mono.empty()
+- 保留原来的序列顺序：Flux#flatMapSequential（对每个元素的异步任务会立即执行，但会将结果按照原序列顺序排序）
+- 当 Mono 元素的异步任务会返回多个元素的序列时：Mono#flatMapMany
 我想添加一些数据元素到一个现有的序列：
 
 在开头添加：Flux#startWith(T...)
 在最后添加：Flux#concatWith(T...)
 我想将 Flux 转化为集合（一下都是针对 Flux 的）
 
-转化为 List：collectList，collectSortedList
-转化为 Map：collectMap，collectMultiMap
-转化为自定义集合：collect
-计数：count
-reduce 算法（将上个元素的reduce结果与当前元素值作为输入执行reduce方法，如sum） reduce
-…将每次 reduce 的结果立即发出：scan
+- 转化为 List：collectList，collectSortedList
+- 转化为 Map：collectMap，collectMultiMap
+- 转化为自定义集合：collect
+- 计数：count
+- reduce 算法（将上个元素的reduce结果与当前元素值作为输入执行reduce方法，如sum） reduce
+- 每次 reduce 的结果立即发出：scan
 转化为一个 boolean 值：
-对所有元素判断都为true：all
-对至少一个元素判断为true：any
-判断序列是否有元素（不为空）：hasElements
-判断序列中是否有匹配的元素：hasElement
-我想合并 publishers…
+- 对所有元素判断都为true：all
+- 对至少一个元素判断为true：any
+- 判断序列是否有元素（不为空）：hasElements
+- 判断序列中是否有匹配的元素：hasElement
 
-按序连接：Flux#concat 或 .concatWith(other)
-…即使有错误，也会等所有的 publishers 连接完成：Flux#concatDelayError
-…按订阅顺序连接（这里的合并仍然可以理解成序列的连接）：Flux#mergeSequential
-按元素发出的顺序合并（无论哪个序列的，元素先到先合并）：Flux#merge / .mergeWith(other)
-…元素类型会发生变化：Flux#zip / Flux#zipWith
-将元素组合：
-2个 Monos 组成1个 Tuple2：Mono#zipWith
+- 按序连接：Flux#concat 或 .concatWith(other)
+- 即使有错误，也会等所有的 publishers 连接完成：Flux#concatDelayError
+- 按订阅顺序连接（这里的合并仍然可以理解成序列的连接）：Flux#mergeSequential
+- 按元素发出的顺序合并（无论哪个序列的，元素先到先合并）：Flux#merge / .mergeWith(other)
+- 元素类型会发生变化：Flux#zip / Flux#zipWith
+- 2个 Monos 组成1个 Tuple2：Mono#zipWith
 n个 Monos 的元素都发出来后组成一个 Tuple：Mono#zip
-在终止信号出现时“采取行动”：
+- 在终止信号出现时“采取行动”：
 在 Mono 终止时转换为一个 Mono<Void>：Mono#and
-当 n 个 Mono 都终止时返回 Mono<Void>：Mono#when
+- 当 n 个 Mono 都终止时返回 Mono<Void>：Mono#when
 返回一个存放组合数据的类型，对于被合并的多个序列： 
 每个序列都发出一个元素时：Flux#zip
 任何一个序列发出元素时：Flux#combineLatest
