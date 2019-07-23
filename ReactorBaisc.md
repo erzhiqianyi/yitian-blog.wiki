@@ -619,33 +619,32 @@ java.lang.IndexOutOfBoundsException: Source emitted more than one item
 ### 操作符
 ```Reactor Steam```作为一种，和 java8 中的 ```Stream``` 类似，提供了很多操作符，方便对流进行操作。
 操作符实践，可以参考官方提供的 [lite-rx-api-hands-on](https://github.com/reactor/lite-rx-api-hands-on/tree/master/src/test/java/io/pivotal/literx), 完成里面的todo ,然会执行test。
+
 #### 创建序列
+[示例代码]()
 - 发出一个 T，已经有数据
-   ```java 
-   	public static <T> Mono<T> just(T data) {
+```java 
+	public static <T> Mono<T> just(T data) {
 		return onAssembly(new MonoJust<>(data));
 	}
-   ```
+```
 - 基于一个 Optional<T>
-  ```java
-  	public static <T> Mono<T> justOrEmpty(@Nullable Optional<? extends T> data) {
-		return data != null && data.isPresent() ? just(data.get()) : empty();
-	}
-  ```
-- 基于一个可能为 null 的 T
- ```java
+```java
 	public static <T> Mono<T> justOrEmpty(@Nullable Optional<? extends T> data) {
 		return data != null && data.isPresent() ? just(data.get()) : empty();
 	}
- ```
+```
+- 基于一个可能为 null 的 T
+```java
+    public static <T> Mono<T> justOrEmpty(@Nullable T data) {
+        return data != null ? just(data) : empty();
+    }
+```
 - 发出一个 T，且还是由 just 方法返回, 但是“懒”创建的 
  ```java
 	public static <T> Mono<T> fromSupplier(Supplier<? extends T> supplier) {
 		return onAssembly(new MonoSupplier<>(supplier));
 	}
-
- ```
- ```java
     Mono.defer(Mono.just(T))
  ```
 - 发出许多 T，可以明确列举出来
@@ -698,7 +697,6 @@ java.lang.IndexOutOfBoundsException: Source emitted more than one item
 	public static <T> Mono<T> fromSupplier(Supplier<? extends T> supplier) {
 		return onAssembly(new MonoSupplier<>(supplier));
 	}
-
 ```
 - 一个任务
 ```java
@@ -717,7 +715,6 @@ java.lang.IndexOutOfBoundsException: Source emitted more than one item
 	public static <T> Mono<T> fromFuture(CompletableFuture<? extends T> future) {
 		return onAssembly(new MonoCompletionStage<>(future));
 	}
-k
 ```
 - 直接完成：empty
 ```java
