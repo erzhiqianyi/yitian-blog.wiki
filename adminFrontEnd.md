@@ -209,3 +209,12 @@ npm run serve
   Note that the development build is not optimized.
   To create a production build, run npm run build.
 ```
+
+## 项目布局
+项目布局采用顶部导航，一级导航高度 64px，二级导航 48px。效果类似下图,顶部导航栏还可以添加下拉菜单。
+![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/layout.png?raw=true)
+
+使用 [Menu 导航菜单实现顶部导航](https://vue.ant.design/components/menu-cn/) 。
+
+
+
