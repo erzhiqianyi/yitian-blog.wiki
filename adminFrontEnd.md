@@ -1,4 +1,11 @@
 # 博客管理后台前端项目
+
+- [创建vue项目](#创建vue项目 )
+- [使用ant-design-vue](#使用ant-design-vue)
+- [网站基本布局](#网站基本布局)
+- [vue组件结构](#vue组件结构)
+- [国际化](#国际化)
+
 博客前后端分离,前端用 ```vue``` ,ui组件使用 ```Ant Design of Vue``` 。其他ui组件还有 [element](https://element.eleme.io/#/zh-CN/component/layout)、[iView](https://www.iviewui.com/docs/introduce)、[BootstrapVue](https://bootstrap-vue.js.org/) 等。
 - [vue文档](https://vuejs.org/)
 - [ant-design-vue文档](https://vue.ant.design/docs/vue/getting-started/)
@@ -91,7 +98,7 @@ blog-vue
 package.json中有```dependencies```和```devDependencies```两个属性， ```devDependencies```是开发中需要用到的依赖，比如```eslint```,用来检查代码质量，减少bug。
 
 
-## 使用 ant-design-vue 
+## 使用ant-design-vue 
 安装 ant-design-vue 
 ```
 npm i --save ant-design-vue
@@ -210,7 +217,7 @@ npm run serve
   To create a production build, run npm run build.
 ```
 
-## 项目布局
+## 网站基本布局
 项目布局采用顶部导航，一级导航高度 64px，二级导航 48px。效果类似下图,顶部导航栏可以添加下拉菜单。
 效果如
 ![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/new_layout.PNG?raw=true)
@@ -550,3 +557,241 @@ App.vue 代码
 </style>
 ```
 暂时只实现基础布局。
+
+## vue组件结构
+从上面的代码可以看出vue组件分为三块,详情参见
+[vue 组件细则](https://vue-loader-v14.vuejs.org/zh-cn/start/spec.html)
+```js
+//组件 一个tempalte只能有一个根div组件
+<template>
+
+<template>
+    
+//脚本
+<script>
+    export default {
+        name: "Register"
+    }
+</script>
+
+//样式
+<style scoped>
+
+</style>
+```
+一个vue组件包含三种类型的顶级语言块，```<template>```、```<script>```和```<style>```,还可以自定义。
+- template
+  - 默认语言：html。
+  - 每个 .vue 文件最多包含一个```<template>```块。
+  - 内容将被提取为字符串，将编译并用作 Vue 组件的 template 选项。
+- script
+  - 默认语言：js (在检测到 babel-loader 或 buble-loader 配置时自动支持ES2015)。
+  - 每个 .vue 文件最多包含一个```<script>```块。
+    该脚本在类 CommonJS 环境中执行 (就像通过 webpack 打包的正常 js 模块)，这意味着你可以 require() 其它依赖。在 ES2015 支持下，你也可以使用 import 和 export 语法。
+  - 脚本必须导出 Vue.js 组件对象。也可以导出由 Vue.extend() 创建的扩展对象，但是普通对象是更好的选择。
+- style
+  - 默认语言：css。
+  - 一个 .vue 文件可以包含多个```<style>```标签。
+  - ```<style>``` 标签可以有 scoped 或者 module 属性 (查看 CSS 作用域和 CSS Modules) 以帮助你将样式封装到当前组件。具有不同封装模式的多个```<style>```标签可以在同一个组件中混合使用。
+  - 默认情况下，将会使用 style-loader 提取内容，并通过```<style>``` 标签动态加入文档的```<head>``` 中，也可以配置 webpack 将所有 styles 提取到单个 CSS 文件中。
+
+## 国际化
+为什么要先说国际化？使用 ```vue-cli-plugin-ant-design``` 插件创建的初始项目，会在最外层包裹一个 ```<a-locale-provider>``` 标签，用于国际化。可能大部分项目用不到国际化，但是我觉得还是可以采用国际化的方式，将汉字从代码从提取出来，放在一个地方，便于管理。当然，不提取出来，写在代码里也有其优势，比如说方便检索，直接检索相应关键字就可以定位到代码。
+
+国际化包括ui组件国际化和业务显示国际化。ui组件我们用的是 ```vue-ant-design```,它已经提供了相应国际化功能。业务显示使用 [vue-i18n](https://github.com/kazupon/vue-i18n) 进行国际化
+### 安装i18n
+使用```vue cli3```安装```i18n```,[其他安装方式](https://kazupon.github.io/vue-i18n/installation.html#compatibility-note)
+
+```
+vue add i18n
+```
+使用默认配置安装,添加国际化相关文件，安装成功提示
+```
+added 1 package in 6.573s
+⚓  Running completion hooks...
+
+✔  Successfully invoked generator for plugin: vue-cli-plugin-i18n
+   The following files have been updated / added:
+
+     .env
+     src/components/HelloI18n.vue
+     src/i18n.js
+     src/locales/zh.json
+     vue.config.js
+     package-lock.json
+     package.json
+     src/main.js
+
+   You should review these changes with git diff and commit them.
+```
+
+
+将 ```i18n.js``` 移到 ```locales``` 目录下，方便统一管理, 并改为 ```index.js```,代码如下
+
+```js
+import Vue from 'vue'
+import VueI18n from 'vue-i18n'
+import enLocale from './en'
+import zhLocale from './zh'
+
+
+//全局注入VueI18插件
+Vue.use(VueI18n)
+
+//配置语言
+const messages = {
+    en: {
+        ...enLocale,
+    },
+    zh: {
+        ...zhLocale,
+    },
+}
+
+const i18n = new VueI18n({
+    // set locale
+    // options: en | zh
+    locale: getLanguage(),
+    // set locale messages
+    messages
+})
+
+
+export function getLanguage() {
+    return process.env.VUE_APP_I18N_LOCALE || 'zh'  //从配置中读取当前语言环境,如果没有配置，默认使用zh
+}
+
+export default i18n
+```
+
+在```locales```添加 ```en.json```,存放英文配置,```zh.json``` 为中文配置。
+
+### 使用i18n
+在js中使用$t('VALUE')来提取相应语言,在```template```中要用{{}}将值包装起来。
+``` js
+<p> {{$t('message')}}</p>
+```
+将 ```BasicLayou.vue``` 中的中文国际化。
+```java
+<template>
+       <a-layout id="components-layout-demo-top" class="layout">
+        <a-layout-header>
+            <a-menu theme="dark" mode="horizontal" :defaultSelectedKeys="['article']" :style="{ lineHeight: '64px' }">
+                <a-sub-menu key="center">
+                    <span slot="title"><a-icon type="user"/><span>{{$t('menu.user_center')}}</span></span>
+                    <a-menu-item key="setting">{{$t('menu.user_profile')}}</a-menu-item>
+                    <a-menu-item key="logout">{{$t('menu.logout')}}</a-menu-item>
+                </a-sub-menu>
+
+                <a-menu-item key="dashboard">
+                    <a-icon type="dashboard"/>
+                    {{$t('menu.index')}}
+                </a-menu-item>
+
+                <a-sub-menu key="article">
+                    <span slot="title"><a-icon type="edit"/><span>{{$t('menu.article')}}</span></span>
+                    <a-menu-item key="article">{{$t('menu.articleList')}}</a-menu-item>
+                    <a-menu-item key="article/post">{{$t('menu.article_post')}}</a-menu-item>
+                    <a-menu-item key="category">{{$t('menu.category')}}</a-menu-item>
+                    <a-menu-item key="tag">{{$t('menu.tag')}}</a-menu-item>
+                </a-sub-menu>
+
+                <a-menu-item key="comment">
+                    <a-icon type="appstore"/>
+                    {{$t('menu.comment')}}
+                </a-menu-item>
+
+                <a-menu-item key="notification">
+                    <a-icon type="notification"/>
+                    {{$t('menu.notification')}}
+                </a-menu-item>
+
+                <a-menu-item key="user">
+                    <a-icon type="team"/>
+                    {{$t('menu.user')}}
+                </a-menu-item>
+
+
+                <a-sub-menu key="system">
+                    <span slot="title"><a-icon type="setting"/><span>{{$t('menu.system')}}</span></span>
+                    <a-menu-item key="setting">{{$t('menu.setting')}}</a-menu-item>
+                    <a-menu-item key="tools">{{$t('menu.tools')}}</a-menu-item>
+                    <a-menu-item key="about">{{$t('menu.about')}}</a-menu-item>
+                </a-sub-menu>
+
+
+            </a-menu>
+        </a-layout-header>
+        <a-layout-content style="padding: 0 50px">
+            <a-breadcrumb style="margin: 16px 0">
+                <a-breadcrumb-item>{{$t('menu.index')}}</a-breadcrumb-item>
+                <a-breadcrumb-item>{{$t('menu.article')}}</a-breadcrumb-item>
+                <a-breadcrumb-item>{{$t('menu.article_post')}}</a-breadcrumb-item>
+            </a-breadcrumb>
+            <div :style="{ background: '#fff', padding: '24px', minHeight: '1000px' }">
+                <ArticleList/>
+            </div>
+        </a-layout-content>
+        <a-layout-footer style="text-align: center ">
+            一天 ©2019 Created by 一天
+        </a-layout-footer>
+    </a-layout>
+</template>
+```
+
+```zh.json```
+```js
+{
+  "message": "你好 i18n !!",
+  "menu": {
+    "user_center": "个人中心",
+    "user_profile" :"个人资料",
+    "logout": "退出",
+    "index" : "首页",
+    "article" : "文章",
+    "articleList" : "所有文章",
+    "article_post": "写文章",
+    "category" : "分类",
+    "tag" : "标签",
+    "comment" : "评论",
+    "notification" : "通知",
+    "user" : "用户",
+    "system": "系统",
+    "setting": "博客设置",
+    "tools": "工具",
+    "about": "关于"
+  }
+}
+```
+```en.json```
+```js
+{
+  "message": "Hello i18n !!",
+  "menu": {
+    "user_center": "user center",
+    "user_profile" :"profile",
+    "logout": "logout",
+    "index" : "index",
+    "article" : "article",
+    "articleList" : "articles",
+    "article_post": "post article",
+    "category" : "category",
+    "tag" : "tag",
+    "comment" : "comment",
+    "notification" : "notification",
+    "user" : "user",
+    "system": "system",
+    "setting": "setting",
+    "tools": "tools",
+    "about": "about"
+  }
+}
+````
+```.env``` 修改语言环境
+```js
+VUE_APP_I18N_LOCALE=zh
+VUE_APP_I18N_FALLBACK_LOCALE=zh
+```
+切换到英文环境，效果如下
+![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/en_preview.PNG?raw=true)
+
