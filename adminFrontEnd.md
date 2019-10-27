@@ -1,15 +1,17 @@
 # 博客管理后台前端项目
 
+博客前后端分离,前端用 ```vue``` ,ui组件使用 ```Ant Design of Vue``` 。其他ui组件还有 [element](https://element.eleme.io/#/zh-CN/component/layout)、[iView](https://www.iviewui.com/docs/introduce)、[BootstrapVue](https://bootstrap-vue.js.org/) 等。
+- [vue文档](https://vuejs.org/)
+- [ant-design-vue文档](https://vue.ant.design/docs/vue/getting-started/)
+
+
+## 目录
 - [创建vue项目](#创建vue项目 )
 - [使用ant-design-vue](#使用ant-design-vue)
 - [网站基本布局](#网站基本布局)
 - [vue组件结构](#vue组件结构)
 - [国际化](#国际化)
-
-博客前后端分离,前端用 ```vue``` ,ui组件使用 ```Ant Design of Vue``` 。其他ui组件还有 [element](https://element.eleme.io/#/zh-CN/component/layout)、[iView](https://www.iviewui.com/docs/introduce)、[BootstrapVue](https://bootstrap-vue.js.org/) 等。
-- [vue文档](https://vuejs.org/)
-- [ant-design-vue文档](https://vue.ant.design/docs/vue/getting-started/)
-
+- [数据绑定基础](#数据绑定基础)
 ## 创建vue项目 
 使用vue cli3创建vue项目。如果还没有安装vue cli3 ,先安装vue cli3。
 ```
@@ -667,10 +669,33 @@ export default i18n
 在```locales```添加 ```en.json```,存放英文配置,```zh.json``` 为中文配置。
 
 ### 使用i18n
-在js中使用$t('VALUE')来提取相应语言,在```template```中要用{{}}将值包装起来。
+在```script```标签中中使用 ```$t('VALUE')``` 来提取相应语言,如果出现
+``` js
+ '$t' is not defined 
+```
+问题，尝试将
+```js
+$t('VALUE')
+``` 
+替换成
+```js
+
+this.i18n.t('VALUE')
+```
+或者直接引入 i18n ,使用
+```
+i18n.t('VALUE')
+```
+
+在```template```中要用{{}}将值包装起来。
 ``` js
 <p> {{$t('message')}}</p>
 ```
+在其他js文件中，引入 ```i18n``` ,并用 ```i18n.t() ```来取值
+``` js
+i18n.t('VALUE')
+```
+
 将 ```BasicLayou.vue``` 中的中文国际化。
 ```java
 <template>
@@ -794,4 +819,22 @@ VUE_APP_I18N_FALLBACK_LOCALE=zh
 ```
 切换到英文环境，效果如下
 ![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/en_preview.PNG?raw=true)
+
+### ant-design-vue 国际化注意事项
+ant-desin-vue 标签等国际化时，要用 ```:lable='$t("value")'```,如果直接用 ```:lable='$t("value")'```,则无法解析。
+
+```js
+<a-form-item :label='$t("article.keyword")' >
+    <a-input v-model="queryParam.keyword"/>
+</a-form-item>
+ 
+```
+
+### 数据绑定基础
+vue 采用双向数据绑定,修改数据模型后，视图会产生“响应”，
+> Vue.js 的模板是基于 DOM 实现的。这意味着所有的 Vue.js 模板都是可解析的有效的 HTML，且通过一些特殊的特性做了增强。Vue 模板因而从根本上不同于基于字符串的模板，请记住这点。
+
+[数据绑定语法](https://v1-cn.vuejs.org/guide/syntax.html)
+
+参考 [Markdown Editor Example](https://vuejs.org/v2/examples/)实现一个简单的写文章功能，后续会使用其他 markdown 编辑器。
 
