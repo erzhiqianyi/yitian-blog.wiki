@@ -12,6 +12,8 @@
 - [vue组件结构](#vue组件结构)
 - [国际化](#国际化)
 - [数据绑定基础](#数据绑定基础)
+- [监听属性](#监听属性)
+- [事件处理](#事件处理)
 ## 创建vue项目 
 使用vue cli3创建vue项目。如果还没有安装vue cli3 ,先安装vue cli3。
 ```
@@ -838,3 +840,108 @@ vue 采用双向数据绑定,修改数据模型后，视图会产生“响应”
 
 参考 [Markdown Editor Example](https://vuejs.org/v2/examples/)实现一个简单的写文章功能，后续会使用其他 markdown 编辑器。
 
+新建 ```ArticleEditor.vue``` ，作为文章编辑器。
+使用 [Marked](https://github.com/markedjs/marked) 渲染 ```markdwon```, 先安装 ```marked```。
+ 
+ ```js
+ npm install -S marked
+ ```
+
+```js
+<template>
+    <div>
+        <div>
+            <a-form-item>
+                <a-input v-model="title" :placeholder='$t("article.hint_input_title")'/>
+            </a-form-item>
+            <div style="margin-top: 20px">
+                <a-button type="primary">{{$t('article.post_article')}}
+                </a-button>
+            </div>
+        </div>
+        <div id="editor">
+            <textarea v-model="input"/>
+            <div v-html="compiledMarkdown"></div>
+        </div>
+
+    </div>
+</template>
+
+<script>
+    import marked from 'marked';
+
+    export default {
+        name: "ArticleEditor",
+        data() {
+            return {
+                title: '',
+                input: '# hello'
+            }
+        },
+        computed: {
+            compiledMarkdown: function () {
+                return marked(this.input, {sanitize: true})
+            }
+        }
+    }
+</script>
+
+```
+绑定的数据有
+```js
+dat(){
+    return {
+        title: '',
+        input: '# hello'
+    }
+}
+
+ 
+```
+在 ```template``` 中,使用 ```v-model```来绑定data 
+如
+```js
+<textarea v-model="input"/>
+```
+
+或者使用 “Mustache” 语法（双大括号）
+```js
+<span>Message: {{ msg }}</span>
+```
+在方法中使用时要用 ```this.*```来取相应的数据。
+
+
+### 监听属性
+实时预览 ```markdown``` 需要监听编辑框输入，然后渲染 ```markdown```, 在 ```vue``` 中，可以通过[侦听属性](https://cn.vuejs.org/v2/guide/computed.html)来监控输入数据。 
+
+在 ```computed``` 中添加计算属性的方法，如
+```js
+computed: {
+    compiledMarkdown: function () {
+        return marked(this.input, {sanitize: true})
+        }
+    }
+ 
+```
+```input``` 变化后，预览也会更新。
+
+
+### 事件处理
+[事件处理](https://cn.vuejs.org/v2/guide/events.html)
+
+> 可以用 v-on 指令监听 DOM 事件，并在触发时运行一些 JavaScript 代码。
+
+比如"发表"按钮，点击后，应该发表文章。
+使用 ```@click``` 监听点击事件，点击发布按钮后，发布文章。
+```js
+ <a-button type="primary" @click="postArticle">{{$t('article.post_article')}}
+                </a-button>
+```
+在 ```methods``` 中添加相应的处理方法
+```js
+methods: {
+    postArticle(){
+        alert("post success")
+    }
+} 
+```

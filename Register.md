@@ -352,7 +352,7 @@ form的```lable```和```placeholder```国际化注意要用
             }
         }, 
 ```
-在方法中使用时要用```this.*```。
+在方法中使用时要用```tzos.*```。
 #### 属性监听和处理 
 数据提交前，要先校验数据格式是否正确，如密码长度、邮箱格式等。可以通过[侦听属性](https://cn.vuejs.org/v2/guide/computed.html)来监控输入数据。Element也有相应的[表单验证功能](https://element.eleme.cn/#/zh-CN/component/form),还可以自定义校验规则。
 
