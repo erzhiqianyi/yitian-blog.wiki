@@ -1132,7 +1132,6 @@ router-view的作用就是告诉Vue Router渲染组件的地方。```router-view
 ### 处理导航菜单
 先用 ```router``` 简单处理导航菜单，实现点击不同菜单，跳转到不同页面。后续优化菜单，实现动态加载菜单。
 
-### 实现登录注册页面
 修改 ```BasicLayout``` 中的  ```<a-menu-item>``` 的 ```key``` ,暂时把 ```key``` 当作路由，点击 ```MenuItem``` ,  会调用 ```click```事件，在    ```click``` 事件中处理路由事件,注意 ```key``` 要以 ```/```开头。
 ```js
 <a-menu theme="dark" mode="horizontal"
@@ -1248,6 +1247,243 @@ export default new Router({
             path: '/user/profile',
             name: 'UserCenter',
             component: UserCenter
+        },
+    ]
+})
+```
+
+### 实现登录注册页面
+登录及注册页面和其他页面不一样，不需要顶部导航。如果在```BasicLayout``` 里的 ```<router-view> ```中渲染登录和注册页面，则会有导航菜单。
+
+在 ```layout``` 目录下新建 ```BlankLayout``` 组件，用来渲染不需要导航菜单的组件。
+```js
+<template>
+    <div>
+        <router-view/>
+    </div>
+</template>
+
+<script>
+    export default {
+        name: "BlankLayout"
+    }
+</script>
+
+<style scoped>
+
+</style>
+```
+
+之前是直接在 ```App.vue``` 中使用 ```BasicLayout``` 组件,现在有两个布局组件，要使用 ```routerc-view``` 实现 [嵌套路由](https://router.vuejs.org/zh/guide/essentials/nested-routes.html)，
+
+修改 ```App.vue``` ，去掉 ```BaiscLayout``` 组件，使用 ```router-view``` 作为最顶层出口。修改路由信息，使用 ```children``` 来包裹子路由组件。
+```js
+import Vue from 'vue'
+import Router from 'vue-router'
+
+//引入组件
+import BasicLayout from '@/layout/BasicLayout'
+import BlankLayout from '@/layout/BlankLayout'
+import ArticleList from '@/views/article/ArticleList'
+import ArticleEditor from '@/views/article/ArticleEditor'
+import ArticleCategoryList from '@/views/article/ArticleCategoryList'
+import ArticleTagList from '@/views/article/ArticleTagList'
+import ArticleComment from '@/views/article/ArticleComment'
+import DashBoard from '@/views/dashboard/DashBoard'
+import Notification from '@/views/notification/Notification'
+import UserList from '@/views/user/UserList'
+import UserCenter from '@/views/user/UserCenter'
+import Login from '@/views/user/Login'
+import Register from '@/views/user/Register'
+import Setting from '@/views/system/Setting'
+import Tools from '@/views/system/Tools'
+import About from '@/views/system/About'
+
+//使用Router
+Vue.use(Router)
+
+//将组件 (components) 映射到路由
+export default new Router({
+    routes: [
+        //根路径,默认到文章页面
+        {
+            path: '/',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'Home',
+                    path: '',
+                    component: DashBoard
+                }
+            ]
+        },
+        //文章列表路由
+        {
+            path: '/article', //路由路径
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'ArticleList', //路由名字
+                    path: '',
+                    component: ArticleList //映射组件
+                },
+            ]
+        },
+        //发表文章路由
+        {
+            path: '/article/edit', //路由路径
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'ArticleEditor', //路由名字
+                    path: '',
+                    component: ArticleEditor //映射组件
+                }
+            ],
+        },
+        //分类路由
+        {
+            path: '/article/category',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'ArticleCategoryList',
+                    path: '',
+                    component: ArticleCategoryList
+                }
+            ]
+        },
+        //标签路由
+        {
+            path: '/article/tag',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'ArticleTagList',
+                    path: '',
+                    component: ArticleTagList
+                }
+            ]
+        },
+        //评论路由
+        {
+            path: '/article/comment',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'ArticleComment',
+                    path: '',
+                    component: ArticleComment
+                }
+            ]
+        },
+        //首页路由
+        {
+            path: '/dashboard',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'DashBoard',
+                    path: '',
+                    component: DashBoard
+                }
+            ]
+        },
+        //通知路由
+        {
+            path: '/notification',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'Notification',
+                    path: '',
+                    component: Notification
+                }
+            ]
+        },
+        //用户列表路由
+        {
+            path: '/user',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'UserList',
+                    path: '',
+                    component: UserList
+                }
+            ]
+        },
+        //博客设置路由
+        {
+            path: '/system/setting',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'Setting',
+                    path: '',
+                    component: Setting
+                }
+            ],
+        },
+        //小工具路由
+        {
+            path: '/tools',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'Tools',
+                    path: '',
+                    component: Tools
+                }
+            ],
+        },
+        //关于路由
+        {
+            path: '/about',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'About',
+                    path: '',
+                    component: About
+                }
+            ]
+        },
+        //个人中心路由
+        {
+            path: '/user/profile',
+            component: BasicLayout,
+            children: [
+                {
+                    name: 'UserCenter',
+                    path: '',
+                    component: UserCenter
+                }
+            ]
+        },
+        //登录路由
+        {
+            path: '/login',
+            component: BlankLayout,
+            children: [
+                {
+                    name: 'Login',
+                    path: '',
+                    component: Login
+                }
+            ]
+        },
+        //注册路由
+        {
+            path: '/Register',
+            component: BlankLayout,
+            children: [
+                {
+                    name: 'Register',
+                    path: '',
+                    component: Register
+                }
+            ]
         },
     ]
 })
