@@ -32,12 +32,17 @@
     - [弹窗提示](#弹窗提示)
     - [发起网络请求](#发起网络请求)
 - [封装axios](#封装axios)
-        - [axios配置](#axios配置)
-        - [请求拦截器](#请求拦截器)
-        - [返回结果拦截器](#返回结果拦截器)
-        - [使用api](#使用api)
-        - [错误提示](#错误提示)
+    - [axios配置](#axios配置)
+    - [请求拦截器](#请求拦截器)
+    - [返回结果拦截器](#返回结果拦截器)
+    - [使用api](#使用api)
+    - [错误提示](#错误提示)
+    - [代理设置](#代理设置)
 - [mock数据](#mock数据)
+- [系统初始化](#系统初始化)
+    - [检查是否初始化](#检查是否初始化)
+    - [上一步一步处理](#上一步一步处理)
+    - [完成初始化](#完成初始化)
 
 ## 创建vue项目 
 使用vue cli3创建vue项目。如果还没有安装vue cli3 ,先安装vue cli3。
@@ -2103,6 +2108,95 @@ import { message, notification } from 'ant-design-vue'
 //请求错误，弹出提示
 message.error(i18n.t('message.system_error')) 
 ```
+
+#### 代理设置
+用vue-cli启动项目时，请求数据的的地址和项目地址一样，和服务端接口不一样。可以在配置文件中添加代理，将请求转发到服务端。
+使用 proxyTable 设置代理，在 ```vue.config.js``` 中添加代理
+```js
+ devServer: {
+        port: 8888,//指定端口为8888
+        proxy: {
+            //将前缀为 /proxyApi 的接口转发到 8080 端口。
+            '/proxyApi': {
+                target: 'http://localhost:8080',
+                changeOrigin: true,
+                pathRewrite: {
+                    '/proxyApi': ''//将 /proxyApi 替换成 ""
+                }
+            }
+        }
+    },
+
+```
 ### mock数据
 研究了下各种mock方案，感觉目前实现起来有点困难,暂时由后台直接提供数据，以后再实现纯前端mock。
 
+### 系统初始化
+提供一个安装向导，第一次启动项目时，进行项目初始化配置。比如配置管理员账号，博客基本信息等。
+使用[Steps](https://www.antdv.com/components/steps-cn/) 实现安装向导。
+[系统初始化代码](https://github.com/erzhiqianyi/yitian-blog/blob/master/yitian-admin/src/views/system/Installation.vue)
+#### 检查是否初始化
+页面创建后，要先检查系统是否已经初始化，如果已经初始化，则直接跳到登录界面。
+
+在 ```createed``` 中添加检查初始化逻辑。
+```js
+<script>
+    import { installed} from '@/api/system'
+
+    export default {
+        name: "Installation",
+        data() {
+            return {
+
+            };
+        },
+        created() {
+            this.verifyInstall()
+        },
+        methods: {
+            verifyInstall() {
+                installed().then(data => {
+                    if (data.name){
+                        this.$router.push({ name: 'Login' })
+                    }
+                }).catch(error => {
+                    this.$router.push({ name: 'Login' })
+                });
+            }
+        },
+    }
+</script>
+
+```
+
+#### 上一步一步处理
+点击下一步前，要先判断数据是否有误，没问题后才能继续下一步。
+```js
+        methods: {
+            next() {
+                if (this.current == 0) {
+                    //验证表单数据
+                    this.form.validateFields((err) => {
+                        if (err && (err.email || err.nickname || err.password)) {
+                            return;
+                        }
+                        this.current++;
+                    });
+                } else if (this.current == 1) {
+                    this.form.validateFields((err) => {
+                        if (err && (err.domain || err.systemName)) {
+                            return;
+                        }
+                        this.current++;
+                    });
+                }
+            },
+            prev() {
+                this.current--;
+           },
+ 
+        }k
+```
+
+#### 完成初始化
+初始化逻辑主要在后台完成，前端调用接口，初始化成功后，返回系统名字，弹出初始化成功提示，并跳转到登录页面。
