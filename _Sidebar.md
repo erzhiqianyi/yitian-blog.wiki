@@ -10,6 +10,12 @@
         - [创建spring-boot-项目](ProjectInit#创建spring-boot项目)
         - [运行spring-boot项目](ProjectInit#运行spring-boot项目)
 - [网站布局](SiteLayout)
+- [集成swagger生成文档](Swagger)
+   - [添加swagger依赖](Swagger#添加swagger依赖)
+   - [配置swagger](Swagger#配置swagger)
+   - [接口添加文档注解](Swagger#接口添加文档注解)
+   - [接口文档预览](Swagger#接口文档预览)
+   - [注解说明](Swagger#注解说明)
 - [vue国际化](VueInternationalization)
     - [为什么要先说国际化](VueInternationalization#为什么要先说国际化)
     - [安装i18n](VueInternationalization#安装i18n)
@@ -44,8 +50,8 @@
     - [使用api](Axios#使用api)
     - [错误提示](Axios#错误提示)
     - [代理设置](Axios#代理设置)
-- [系统初始化](#系统初始化)
+- [系统初始化](SystemInstall)
     - [检查是否初始化](#检查是否初始化)
     - [上一步一步处理](#上一步一步处理)
-    - [完成初始化](#完成初始化)
+
 
