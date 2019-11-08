@@ -95,7 +95,37 @@ swagger:
   basePackage:  com.erzhiqianyi.yitian
 ```
 ## 接口添加文档注解
+在接口上添加swagger 注解和相应说明即可。
+```java
+@RestController
+@RequestMapping("/api/admin/system")
+@Log4j2
+@Api(tags = "系统信息")
+public class SystemInfoController {
 
+    @PostMapping("install")
+    @ApiOperation(
+            value = "初始化系统",
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = String.class
+    )
+    public Mono<SystemInfoVo> installSystem() {
+        return Mono.just(new SystemInfoVo("www.erzhiianyi.com","二之前一的博客"));
+    }
+
+    @GetMapping("installed")
+    @ApiOperation(
+            value = "验证系统是否已经初始化",
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = String.class
+    )
+    public Mono<SystemInfoVo> verifyInstall(){
+        return Mono.just(new SystemInfoVo());
+    }
+}
+```
 
 
 ## 接口文档预览
