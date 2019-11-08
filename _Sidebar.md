@@ -25,7 +25,7 @@
         - [注册vue-router](VueBasic#注册vue-router)
         - [使用router](VueBasic#[使用router)
         - [router-view](VueBasic#router-view)
-- [处理导航菜单](#处理导航菜单)
+- [导航菜单初步优化](#MenuBasic)
 - [实现注册注册页面](#实现注册注册页面)
     - [页面实现](#页面实现)
     - [参数校验](#参数校验)
