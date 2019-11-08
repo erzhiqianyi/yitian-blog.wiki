@@ -1,7 +1,23 @@
-## 项目初始化
-新建一个空白的vue项目和spring-boot项目
-### vue初始化
-使用[vue cli3](https://cli.vuejs.org/zh/guide/)创建vue项目。如果还没有安装```vue cli3``` ,先安装```vue cli3```。
+# 项目初始化
+
+博客前后端分离,前端用 ```vue``` ,ui组件使用 ```Ant Design of Vue``` ，服务端使用 ```spring-boot```,
+ ```web  ``` 采用 ```Spring Reactive Web``` ,和 ```Spring Web mvc``` 有些差别。
+
+
+新建一个vue项目(管理后台)和spring-boot项目。
+本部分内容的内容有
+
+- [新建vue项目](#新建vue项目)
+  - [创建vue项目](#创建vue项目 )
+  - [使用ant-design-vue](#使用ant-design-vue)
+  - [运行项目](#运行项目)
+- [新建spring-boot项目](#新建spring-boot项目)
+  - [创建spring-boot-项目](#创建spring-boot项目)
+  - [运行spring-boot项目](#运行spring-boot项目)
+
+## 新建vue项目
+### 创建vue项目
+使用vue cli3创建vue项目。如果还没有安装vue cli3 ,先安装vue cli3。
 ```
 npm install -g @vue/cli
 ```
@@ -9,15 +25,15 @@ npm install -g @vue/cli
 ```
 vue --version
 ```
-#### 新建项目 
+新建项目
 ```
-vue create blog-vue
+vue create yitian-admin
 ```
-项目配置可以使用默认配置。
+使用默认配置创建项目。创建项目需要一点时间，如果比较慢，可以使用 [cnpm](https://npm.taobao.org/)
 
 项目目录结构
 ```
-blog-vue
+yitian-admin
 ├─ node_modules 安装的依赖包
 ├─ public 存放静态资源，该目录下的静态资源会被复制到输出目录中（默认输出目录为dist）,不经过 webpack。需要通过绝对路径来引用它们。
 │  ├─ favicon.ico 浏览器首段图标 
@@ -83,123 +99,50 @@ blog-vue
   ]
 }
 ```
-依赖只有z[core-js](https://github.com/zloirock/core-js)和[vue](https://cn.vuejs.org/index.html)。
+依赖只有[core-js](https://github.com/zloirock/core-js)和[vue](https://cn.vuejs.org/index.html)。
 
-#### 添加Element插件
-使用[Element插件](https://github.com/ElementUI/vue-cli-plugin-element)安装Element。
+package.json中有```dependencies```和```devDependencies```两个属性， ```devDependencies```是开发中需要用到的依赖，比如```eslint```,用来检查代码质量，减少bug。
+
+
+### 使用ant-design-vue
+
+安装 ant-design-vue 
 ```
-cd blog-vue
-vue add element
+npm i --save ant-design-vue
 ```
-使用默认配置添加element。
-添加成功后提示添加的内容。
-```js
-added 8 packages in 6.888s
-⚓  Running completion hooks...
-
-✔  Successfully invoked generator for plugin: vue-cli-plugin-element
-   The following files have been updated / added:
-
-     .gitignore
-     README.md
-     babel.config.js
-     package-lock.json
-     package.json
-     public/favicon.ico
-     public/index.html
-     src/App.vue
-     src/assets/logo.png
-     src/components/HelloWorld.vue
-     src/main.js
-     src/plugins/element.js
-
-   You should review these changes with git diff and commit them. 
+安装成功后，会提示安装信息
 ```
-查看package.json,多了element-ui。
-```js
- "dependencies": {
++ ant-design-vue@1.4.0
+added 35 packages in 15.528s
+```
+查看 ```dependencies```,多了 ```ant-dedesign``` 
+```json
+{
+  "dependencies": {
+    "ant-design-vue": "^1.4.0",
     "core-js": "^2.6.5",
-    "element-ui": "^2.4.5",
     "vue": "^2.6.10"
-  },
-``` 
-package.json中有```dependencies```和```devDependencies```两个属性，
-```devDependencies```是开发中需要用到的依赖，比如```eslint```,用来检查代码质量，减少bug。
-
-#### 运行项目
-项目创建后可以直接运行，预览初始项目效果。
+  }
+}
 ```
-npm run serve
-```
-效果如下：
 
-![hello vue](https://raw.githubusercontent.com/erzhiqianyi/spring-boot-vue-blog/master/image/hello.PNG)
-
-#### 在WebStorm中运行项目
-如果用WebStorm开发，可以直接用WebStorm运行项目，不用使用命令行。
-
-点击```Add Configuration```,添加配置。
-
-![add Configuration](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/webstorm_add_config.png?raw=true)
-
-添加```npm```,并指定运行脚步为```serve```,保存配置。
-
-![ config npm](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/webstorm_add_npm.png?raw=true)
-
-运行项目，项目在8080端口成功启动。
-
-![ npm run](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/webstorm_run_app.png?raw=true)
-
-在package.json中，指定了```serve```对应的脚本为```vue-cli-service serve``` 
-
-```vue-cli-service serve```还可以指定配置
-```
-用法：vue-cli-service serve [options] [entry]
-
-选项：
-
-  --open    在服务器启动时打开浏览器
-  --copy    在服务器启动时将 URL 复制到剪切版
-  --mode    指定环境模式 (默认值：development)
-  --host    指定 host (默认值：0.0.0.0)
-  --port    指定 port (默认值：8080)
-  --https   使用 https (默认值：false)
-```
-添加```--open```,每次运行项目时自动打开浏览器预览项目。
-```js
-  "scripts": {
-    "serve": "vue-cli-service serve --open",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
-  },
-```
-#### Element插件如何起作用
-执行安装Element插件命令后，
-```js
-vue add element
-```
-```src```目录下多了一个```plugins```目录
-```
-blog-vue
-├─ src 代码
-│  ├─ plugins 插件
-|       ├─ element.js element插件
-```
-```element.js```
+引入 ```ant-design-vue```
+在 ```src``` 目录下新建 ```plugins``` 目录，新建```ant_degisn.js```
 
 ```js
 import Vue from 'vue'
-import Element from 'element-ui'
-import 'element-ui/lib/theme-chalk/index.css'
-//全局注入Element插件，作为全局组件，不需要在每个组件文件中都import插件
-Vue.use(Element)
-```
+import Antd from 'ant-design-vue';
+import 'ant-design-vue/dist/antd.css';
 
-```main.js```引入了相应插件。
+//全局注入Antd插件，作为全局组件，不需要在每个组件文件中都import Antd
+Vue.use(Antd)
+```
+在 ```main.js``` 中引入插件
 ```js
 import Vue from 'vue'
 import App from './App.vue'
-import './plugins/element.js'
+//引入ant_design插件
+import './plugins/ant_design.js'
 
 Vue.config.productionTip = false
 
@@ -207,13 +150,90 @@ new Vue({
   render: h => h(App),
 }).$mount('#app')
 ```
+也可以使用 [vue-cli-plugin-ant-design](https://github.com/vueComponent/vue-cli-plugin-ant-design) 代替 ```npm i --save ant-design-vue```和后续步骤，执行
+```
+vue add ant-design
+```
+效果和手动添加效果一样,优先使用插件安装,减少不必要的工作。
 
-使用了vue.use()注册插件之后就可以在所有的vue文件中使用Element。
+插件修改 ```App.vue``` 内容
+```js
+<template>
+    <a-locale-provider :locale="zh_CN">
+        <div id="app">
+            <img src="./assets/logo.png">
+            <div>
+                <p>
+                    If Ant-Design-Vue is successfully added to this project, you'll see an
+                    <code v-text="'<a-button>'"></code>
+                    <code v-text="'<a-pagination>'"></code>
+                    below
+                </p>
+                <a-button type="primary">Primary</a-button>
+                <a-pagination size="small" :total="50" showSizeChanger showQuickJumper />
+            </div>
+            <HelloWorld msg="Welcome to Your Vue.js App"/>
+        </div>
+    </a-locale-provider>
+</template>
 
-### SpringBoot Init
-在[https://start.spring.io/](https://start.spring.io/)新建一个spring boot项目，使用maven管理项目。添加lombok和Spring Reactive Web依赖，其他依赖用到再添加。
+<script>
+    import zh_CN from 'ant-design-vue/lib/locale-provider/zh_CN'
+    import HelloWorld from './components/HelloWorld.vue'
 
-pom 文件如下
+    export default {
+        name: 'app',
+        data() {
+            return {
+                zh_CN,
+            }
+        },
+        components: {
+            HelloWorld
+        }
+    }
+</script>
+
+<style>
+    #app {
+        font-family: 'Avenir', Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-align: center;
+        color: #2c3e50;
+        margin-top: 60px;
+    }
+</style>
+```
+### 运行项目
+运行项目，查看插件是否安装成功
+```
+npm run serve
+```
+
+安装成功提示
+
+```js
+ DONE  Compiled successfully in 6837ms                                                                          22:29:12
+
+
+  App running at:
+  - Local:   http://localhost:8080/
+  - Network: http://192.168.0.176:8080/
+
+  Note that the development build is not optimized.
+  To create a production build, run npm run build.
+```
+
+在浏览器中打开 ,预览项目
+```
+http://localhost:8080/
+```
+## 新建spring-boot项目
+### 创建spring-boot项目
+在[https://start.spring.io/](https://start.spring.io/)新建一个 ```spring boot``` 项目，使用 ```maven``` 管理项目。添加 ```lombok```, ```Spring Reactive Web``` 和 ```Spring Boot Actuator Starter``` 依赖，其他依赖用到再添加。
+
+```pom``` 文件如下
 ``` xml
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -228,11 +248,11 @@ pom 文件如下
 	<groupId>com.erzhiqianyi</groupId>
 	<artifactId>spring-boot-blog</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>sprint boot blog</name>
-	<description>a blog based on spring boot  </description>
+	<name>yitian</name>
+	<description>yitian blog </description>
 
 	<properties>
-		<java.version>10</java.version>
+		<java.version>1.8</java.version>
 	</properties>
 
 	<dependencies>
@@ -240,6 +260,12 @@ pom 文件如下
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
+
+        
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
 
 		<dependency>
 			<groupId>org.projectlombok</groupId>
@@ -282,4 +308,7 @@ spring-boot-blog
 ├─ pom.xml project object model，项目对象模型
 
 ```
+
+### 运行spring-boot项目
 在idea中打开项目，运行BlogApplication的main函数，执行该方法，即可运行项目。
+

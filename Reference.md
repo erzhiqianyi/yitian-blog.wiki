@@ -1,7 +1,6 @@
 ## reference 
 - [spring-boot](https://spring.io/projects/spring-boot)
+- [Web Reactive Framework](https://docs.spring.io/spring-framework/docs/5.0.0.M1/spring-framework-reference/html/web-reactive.html)
 - [vue](https://cn.vuejs.org/index.html)
-- [BootstrapVue](https://bootstrap-vue.js.org/docs/)
 - [vue cli ](https://cli.vuejs.org/)
-- [core-ui](https://github.com/coreui/coreui-vue)
-- [Element](https://element.eleme.cn/#/zh-CN)
+- [ant-design-vue](https://www.antdv.com/docs/vue/introduce-cn/)
