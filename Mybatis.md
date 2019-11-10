@@ -123,15 +123,6 @@ spring:
 ### 添加mapper
 mybatis的mapper是一个接口，与数据库交互的入口。可以在mapper里用注解直接定义sql语句，或关联对应的xml，在xml里写sql语句。我倾向于直接用注解在java文件里写sql语句。
 
-要配置扫描路径
-```java
-@SpringBootApplication
-@MapperScan({"com.erzhiqianyi.yitan.**.mapper"})
-public class BlogApplication {
-}
-```
-
-
 ```SystemConfigEntity.java```
 ```java
 @Data
@@ -358,113 +349,127 @@ mvn mybatis-generator:generate
 ### 配置线程调度器
 关于 ```Scheduler```, 参考[Reactor调度器与线程模型——响应式Spring的道法术器](https://blog.51cto.com/liukang/2093683)。
 在启动类中定义 ```Scheduler```
-```BlogApplication.java```
+```YitianApplication.java```
 ```java
-import org.mybatis.spring.annotation.MapperScan;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-import reactor.core.scheduler.Scheduler;
-import reactor.core.scheduler.Schedulers;
-
-import java.util.concurrent.Executors;
-
 @SpringBootApplication
-@MapperScan({"com.erzhiqianyi.blog.dao.mapper.user"})
-public class BlogApplication {
+@MapperScan({"com.erzhiqianyi.yitan.**.mapper"})
+public class YitianApplication {
 
-    @Value("${spring.datasource.maximum-pool-size}")
-    private int connectionPoolSize;
+	@Autowired
+	private ServerCodecConfigurer serverCodecConfigurer;
 
-    @Bean
-    public Scheduler jdbcScheduler() {
-        return Schedulers.fromExecutor(Executors.newFixedThreadPool(connectionPoolSize));
-    }
+	@Autowired
+	private RequestedContentTypeResolver requestedContentTypeResolver;
 
-    public static void main(String[] args) {
-        SpringApplication.run(BlogApplication.class, args);
-    }
+
+	@Value("${spring.datasource.maximum-pool-size}")
+	private int connectionPoolSize;
+
+	@Bean
+	public Scheduler jdbcScheduler() {
+		return Schedulers.fromExecutor(Executors.newFixedThreadPool(connectionPoolSize));
+	}
+
+	@Bean
+	public ApiResponseWrapper responseWrapper() {
+		return new ApiResponseWrapper(serverCodecConfigurer
+				.getWriters(), requestedContentTypeResolver);
+	}
+
+
+	public static void main(String[] args) {
+		SpringApplication.run(YitianApplication.class, args);
+	}
 
 }
 ```
 
 ### 添加响应式接口
 新建响应式接口，封装mapper。
-```UserRepository.java```
+```SystemConfigRepository.java```
+
 ```java
-import com.erzhiqianyi.blog.dao.entity.user.UserEntity;
-import reactor.core.publisher.Mono;
+public interface SystemConfigRepository {
+    
+    Mono<SystemConfigEntity> findByCode(String code);
 
-public interface UserRepository {
-    //查询单个，返回Mono
-    Mono<UserEntity> findUserById(Integer id);
+    Mono<SystemConfigEntity> addConfig(SystemConfigEntity entity);
+
 }
-
 ```
 
-```UserRepositoryImpl.java```
+```SystemConfigRepositoryImpl.java```
 ```java
-import com.erzhiqianyi.blog.dao.entity.user.UserEntity;
-import com.erzhiqianyi.blog.dao.mapper.user.UserMapper;
-import com.erzhiqianyi.blog.dao.reactor.user.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Service;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Scheduler;
-
 @Service
-public class UserRepositoryImpl implements UserRepository {
+public class SystemConfigRepositoryImpl implements SystemConfigRepository {
 
-    //执行sql的线程调度器
     @Autowired
     @Qualifier("jdbcScheduler")
     private Scheduler jdbcScheduler;
 
-    //阻塞式mapper
     @Autowired
-    private UserMapper userMapper;
+    private SystemConfigMapper configMapper;
 
     @Override
-    public Mono<UserEntity> findUserById(Integer id) {
-        return Mono.justOrEmpty(id)
-                .map(userId -> userMapper.selectByPrimaryKey(id))
-                .subscribeOn(jdbcScheduler);//切换线程执行环境,指定线程在jdbc调度器上执行
+    public Mono<SystemConfigEntity> findByCode(String code) {
+        return Mono.justOrEmpty(code)
+                .map(configCode -> configMapper.selectByCode(code))
+                .filter(optional -> optional.isPresent())
+                .map(optional -> optional.get())
+                .subscribeOn(jdbcScheduler);
+    }
+
+    @Override
+    public Mono<SystemConfigEntity> addConfig(SystemConfigEntity entity) {
+        return Mono.justOrEmpty(entity)
+                .doOnNext(config -> configMapper.insert(config))
+                .subscribeOn(jdbcScheduler);
     }
 }
 ```
 ### 测试响应式接口
 ```UserRepositoryImplTest.java```
 ```java
-import com.erzhiqianyi.blog.BlogApplication;
-import com.erzhiqianyi.blog.dao.entity.user.UserEntity;
-import com.erzhiqianyi.blog.dao.reactor.user.UserRepository;
-import lombok.extern.log4j.Log4j2;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
-import reactor.test.StepVerifier;
-
-@SpringBootTest(classes = BlogApplication.class)
+@SpringBootTest(classes = YitianApplication.class)
 @RunWith(SpringRunner.class)
 @Log4j2
-public class UserRepositoryImplTest {
+class SystemConfigRepositoryTest {
 
     @Autowired
-    private UserRepository userRepository;
+    private SystemConfigRepository repository;
 
     @Test
-    public void findUserById() {
+    void findByCode() {
+        String code = "SYSTEM_NAME";
         StepVerifier.create(
-                userRepository.findUserById(1)
-                        .map(UserEntity::getUsername)
+                repository.findByCode(code)
+                        .map(SystemConfigEntity::getCode)
         )
-                .expectNext("admin")
+                .expectNext(code)
                 .expectComplete()
                 .verify();//验证之前什么都不会执行，如果不执行verify(),不会连接数据库去查询数据。
+
+    }
+
+    @Test
+    void addConfig() {
+        SystemConfigEntity entity = new SystemConfigEntity();
+        entity.setName("博客域名");
+        entity.setCode("DOMAIN");
+        entity.setValue("www.erzhiqianyi.com");
+        entity.setCreateAt(System.currentTimeMillis());
+        entity.setUpdateAt(System.currentTimeMillis());
+        entity.setCreateBy(1l);
+        entity.setUpdateBy(1l);
+        StepVerifier.create(
+                repository.addConfig(entity)
+                        .map(SystemConfigEntity::getCode)
+        )
+                .expectNext(entity.getCode())
+                .expectComplete()
+                .verify();//验证之前什么都不会执行，如果不执行verify(),不会连接数据库去查询数据。
+
+
     }
 }
 ```
@@ -477,14 +482,3 @@ logging:
       erzhiqianyi:
         yitian: debug
 ```
-未开启 verify() 日志如下
-![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/log_without_verify.PNG?raw=true)
-
-开启 verify() 日志如下
-![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/log_with_verify.PNG?raw=true)
-
-
-直接测试 UserMapper.selectByPrimaryKey() ,日志如下
-![](https://github.com/erzhiqianyi/yitian-blog/blob/master/image/log_bllok_jdbc.PNG?raw=true)
-
-发现直接运行 Mapper,所有操作都是 ```Main```线程上。经过封装后，sql查询不是在 ```Main``` 线程上，而是 ```pool-1-thread-1``` 上。
