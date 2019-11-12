@@ -1,8 +1,31 @@
-ue## 使用Jwt
-项目前后端分离，使用 [jwt](https://jwt.io/) 作为前后端通信凭证。本部分涉及的内容有
+# 使用Jwt
+项目前后端分离，使用 [jwt](https://jwt.io/) 作为前后端通信凭证。
+- [管理员表优化](#管理员表优化)
 - [添加Jwt依赖](#添加Jwt依赖)
 - [生成Jwt](#生成Jwt)
 - [校验Jwt](#校验Jwt)
+
+## 管理员表优化
+管理员表添加一个新的字段, ```uuid``` 用户id,唯一的随机字符字符串
+```sql
+drop table if exists administrator;
+CREATE TABLE `administrator` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `email` varchar(50) NOT NULL unique COMMENT '邮箱',
+  `nickname` varchar(50) NOT NULL COMMENT '昵称',
+  `username` varchar(50) DEFAULT NULL COMMENT '用户名',
+  `password` varchar(500) NOT NULL COMMENT '密码',
+  `uuid` varchar(128) NOT NULL  unique COMMENT '用户id,随机字符串',
+  `create_at` bigint(13) NOT NULL,
+  `update_at` bigint(13) NOT NULL,
+  `create_by` bigint(20) NOT NULL,
+  `update_by` bigint(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `email_index` (`email`),
+  KEY `username_index` (`username`),
+  KEY `uuid_index` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='管理人员';
+```
 ### 添加Jwt依赖
 ```jwt``` 只定义了标准，不同语言有不同的实现。java 的实现有 [jose4j](https://bitbucket.org/b_c/jose4j/wiki/Home)、 [Nimbus-JOSE-JWT](https://bitbucket.org/connect2id/nimbus-jose-jwt/wiki/Home) 、[jjwt](https://github.com/jwtk/jjwt)、[fusionauth-jwt](https://github.com/fusionauth/fusionauth-jwt)、 [vertx-auth](https://github.com/vert-x3/vertx-auth) 等。本项目使用 ```jjwt``` 。
 
@@ -16,7 +39,7 @@ maven依赖如下
 </dependency>
 ```
 ### 生成Jwt
-新建 ```AuthUserBo``` ,用来处理  ```jwt``` 生成盒校验 
+新建 ```AuthBo``` ,用来处理  ```jwt``` 生成和校验 
 ```java
 @Getter
 public class AuthUserBo {

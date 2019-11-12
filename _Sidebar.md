@@ -96,5 +96,11 @@
     - [接口](SystemInstallInterface)
         - [验证系统初始化](SystemInstallInterface#验证系统初始化)
         - [系统初始化](SystemInstallInterface#系统初始化)
+- [集成jwt](Jwt)
+    - [添加Jwt依赖](Jwt#添加Jwt依赖)
+    - [生成Jwt](Jwt#生成Jwt)
+    - [校验Jwt](Jwt#校验Jwt)
+
+
 
 
