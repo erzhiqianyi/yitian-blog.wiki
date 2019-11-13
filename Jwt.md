@@ -7,7 +7,12 @@
     - [测试](#测试)
 - [密码加密工具](#密码加密工具)
 - [实现UserDetails](#实现UserDetails)
-- [实现ReactiveAuthenticationManager](#实现ReactiveAuthenticationManager)
+- [查找用户](#查找用户)
+- [实现认证管理器](#实现认证管理器)
+- [实现ServerSecurityContextRepository](#实现ServerSecurityContextRepository)
+- [web安全配置](#web安全配置)
+- [CORS配置](#CORS配置)
+- [登录接口])(#登录接口)
 ## 添加Jwt依赖
 ```jwt``` 只定义了标准，不同语言有不同的实现。java 的实现有 [jose4j](https://bitbucket.org/b_c/jose4j/wiki/Home)、 [Nimbus-JOSE-JWT](https://bitbucket.org/connect2id/nimbus-jose-jwt/wiki/Home) 、[jjwt](https://github.com/jwtk/jjwt)、[fusionauth-jwt](https://github.com/fusionauth/fusionauth-jwt)、 [vertx-auth](https://github.com/vert-x3/vertx-auth) 等。本项目使用 ```jjwt``` 。
 
@@ -310,4 +315,156 @@ public class PasswordAuthUser implements UserDetails {
 }
 ```
 
+## 查找用户
+使用邮箱和密码登录，先通过邮箱查找到用户。
+```java
+ Mono<PasswordAuthUser> loadByEmail(String email);
+```
 
+```java
+    @Override
+    public Mono<PasswordAuthUser> loadByEmail(String email) {
+        return repository.findByEmail(email)
+                .map(administratorEntity -> new PasswordAuthUser(administratorEntity.getUuid(),
+                        administratorEntity.getPassword(), true, null
+                ));
+    }
+```
+
+
+## 实现认证管理器
+实现 ```ReactiveAuthenticationManager``` 来校验token ,后续在增加权限校验功能。
+```java
+@Component
+public class PasswordAuthenticationManager implements ReactiveAuthenticationManager {
+    @Value("${app.jwt.secret}")
+    private String secret;
+
+    @Override
+    public Mono<Authentication> authenticate(Authentication authentication) {
+        String authToken = authentication.getCredentials().toString();
+
+        AuthTokenBo tokenBo = null;
+        try {
+            tokenBo = new AuthTokenBo(authToken, secret);
+        } catch (Exception e) {
+            return Mono.empty();
+        }
+
+        if (null != tokenBo) {
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                    tokenBo.getUuid(),
+                    null,
+                    null
+            );
+            return Mono.just(auth);
+
+        } else {
+            return Mono.empty();
+        }
+    }
+
+    public String getSecret() {
+        return secret;
+    }
+}
+```
+
+## 实现ServerSecurityContextRepository
+实现 ```ServerSecurityContextRepository``` 来获取token和调用认证管理器进行认证
+```java
+@Component
+public class SecurityContextRepository implements ServerSecurityContextRepository {
+
+    private PasswordAuthenticationManager authenticationManager;
+
+    public SecurityContextRepository(PasswordAuthenticationManager authenticationManager) {
+        this.authenticationManager = authenticationManager;
+    }
+
+    @Override
+    public Mono<Void> save(ServerWebExchange serverWebExchange, SecurityContext securityContext) {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public Mono<SecurityContext> load(ServerWebExchange serverWebExchange) {
+        ServerHttpRequest request = serverWebExchange.getRequest();
+        String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String authToken = authHeader.substring(7);
+            Authentication auth = new UsernamePasswordAuthenticationToken(authToken, authToken);
+            return this.authenticationManager.authenticate(auth).map((authentication) -> {
+                return new SecurityContextImpl(authentication);
+            });
+        } else {
+            return Mono.empty();
+        }
+    }
+}
+```
+
+## web安全配置
+启用 ```EnableWebFluxSecurity```和```EnableReactiveMethodSecurty```, 配置接口认证策略。
+```java
+@EnableWebFluxSecurity
+@EnableReactiveMethodSecurity
+public class WebSecurityConfig {
+
+    //不要校验token的接口地址,在配置文件配置不需要认证订的接口
+    @Value("#{'${app.api.permit}'.split(',')}")
+    private List<String>  permitAllApis;
+
+    private PasswordAuthenticationManager authenticationManager;
+
+    private SecurityContextRepository securityContextRepository;
+
+    public WebSecurityConfig(PasswordAuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
+        this.authenticationManager = authenticationManager;
+        this.securityContextRepository = securityContextRepository;
+    }
+
+    @Bean
+    public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
+        String[]  permitArr = permitAllApis.toArray(new String[permitAllApis.size()]);
+        return http
+                .exceptionHandling()
+                .authenticationEntryPoint((swe, e) -> {
+                    return Mono.fromRunnable(() -> {
+                        swe.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+                    });
+                }).accessDeniedHandler((swe, e) -> {
+                    return Mono.fromRunnable(() -> {
+                        swe.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+                    });
+                })
+                .and()
+                .csrf().disable()
+                //禁用表单登录
+                .formLogin().disable()
+                //禁用Http基本认证
+                .httpBasic().disable()
+                //指定认证管理起
+                .authenticationManager(authenticationManager)
+                .securityContextRepository(securityContextRepository)
+                .authorizeExchange()
+                .pathMatchers(HttpMethod.OPTIONS).permitAll()
+                //不要认证的接口
+                .pathMatchers(permitArr)
+                .permitAll()
+                //需要认证的接口
+                .anyExchange().authenticated()
+                .and().build();
+    }
+}
+```
+## CORS配置
+```java
+public class CORSFilter  implements WebFluxConfigurer {
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**").allowedOrigins("*").allowedMethods("*").allowedHeaders("*");
+    }
+}
+```
