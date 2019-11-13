@@ -53,20 +53,24 @@ CREATE TABLE `system_config` (
 
 - 管理人员表
 ```sql
+```sql
+drop table if exists administrator;
 CREATE TABLE `administrator` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `email` varchar(50) NOT NULL COMMENT '邮箱',
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `email` varchar(50) NOT NULL unique COMMENT '邮箱',
   `nickname` varchar(50) NOT NULL COMMENT '昵称',
-  `username` varchar(50) NOT NULL COMMENT '用户名',
+  `username` varchar(50) DEFAULT NULL COMMENT '用户名',
   `password` varchar(500) NOT NULL COMMENT '密码',
+  `uuid` varchar(128) NOT NULL  unique COMMENT '用户id,随机字符串',
   `create_at` bigint(13) NOT NULL,
   `update_at` bigint(13) NOT NULL,
-  `create_by` int(11) NOT NULL,
-  `update_by` int(11) NOT NULL,
+  `create_by` bigint(20) NOT NULL,
+  `update_by` bigint(20) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `code` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='管理人员表';
-
+  KEY `email_index` (`email`),
+  KEY `username_index` (`username`),
+  KEY `uuid_index` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='管理人员';
 ```
 ## 使用mybatis
 使用 [mybatis](http://www.mybatis.org/mybatis-3/zh/index.html) 作为orm框架。也可以使用 [Spring Data Jpa](https://spring.io/projects/spring-data-jpa), 专注于设计业务对象，框架自动根据业务对象生成对应的数据库表。使用 ```mybatis```的话，一般先设计数据库表结构，然后再生成相应的业务对象。可以使用 [MyBatis Generato](http://www.mybatis.org/generator/) 等工具直接逆向生成业务对象和基本的增删改
