@@ -12,7 +12,8 @@
 - [实现ServerSecurityContextRepository](#实现ServerSecurityContextRepository)
 - [web安全配置](#web安全配置)
 - [CORS配置](#CORS配置)
-- [登录接口])(#登录接口)
+- [登录接口](#登录接口)
+- [测试jwt校验](#测试jwt校验)
 ## 添加Jwt依赖
 ```jwt``` 只定义了标准，不同语言有不同的实现。java 的实现有 [jose4j](https://bitbucket.org/b_c/jose4j/wiki/Home)、 [Nimbus-JOSE-JWT](https://bitbucket.org/connect2id/nimbus-jose-jwt/wiki/Home) 、[jjwt](https://github.com/jwtk/jjwt)、[fusionauth-jwt](https://github.com/fusionauth/fusionauth-jwt)、 [vertx-auth](https://github.com/vert-x3/vertx-auth) 等。本项目使用 ```jjwt``` 。
 
@@ -412,9 +413,9 @@ public class SecurityContextRepository implements ServerSecurityContextRepositor
 @EnableReactiveMethodSecurity
 public class WebSecurityConfig {
 
-    //不要校验token的接口地址,在配置文件配置不需要认证订的接口
-    @Value("#{'${app.api.permit}'.split(',')}")
-    private List<String>  permitAllApis;
+    @Value("${app.auth.permit}")
+    private String permitAllApis;
+
 
     private PasswordAuthenticationManager authenticationManager;
 
@@ -427,7 +428,6 @@ public class WebSecurityConfig {
 
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-        String[]  permitArr = permitAllApis.toArray(new String[permitAllApis.size()]);
         return http
                 .exceptionHandling()
                 .authenticationEntryPoint((swe, e) -> {
@@ -441,23 +441,32 @@ public class WebSecurityConfig {
                 })
                 .and()
                 .csrf().disable()
-                //禁用表单登录
                 .formLogin().disable()
-                //禁用Http基本认证
                 .httpBasic().disable()
-                //指定认证管理起
                 .authenticationManager(authenticationManager)
                 .securityContextRepository(securityContextRepository)
                 .authorizeExchange()
                 .pathMatchers(HttpMethod.OPTIONS).permitAll()
-                //不要认证的接口
-                .pathMatchers(permitArr)
+                .pathMatchers(permitAllApis.replace(" ","").split(","))
                 .permitAll()
-                //需要认证的接口
                 .anyExchange().authenticated()
                 .and().build();
     }
 }
+```
+不需要认证的接口
+```yml
+app:
+   auth:
+    permit:
+      /swagger-ui.html,
+      /webjars/**,
+      /swagger-resources/**,
+      /v2/api-docs,
+      /api/admin/auth/**,
+      /api/admin/system/install,
+      /api/admin/system/installed
+l
 ```
 ## CORS配置
 ```java
@@ -465,6 +474,119 @@ public class CORSFilter  implements WebFluxConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**").allowedOrigins("*").allowedMethods("*").allowedHeaders("*");
+    } }
+```
+
+## 登录接口
+登录使用帐号密码登录
+```java
+@RequestMapping("/api/admin/auth")
+@RestController
+@Api(tags = "登录")
+public class AuthController {
+
+    private AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @RequestMapping(value = "/login/password", method = RequestMethod.POST)
+    public Mono<AuthResponse> login(@RequestBody @Valid PasswordAuthRequest request) {
+        return authService.loginByPassword(new PasswordAuthDto(request.getEmail(),request.getPassword()));
+    }
+
+}
+```
+- 校验登录逻辑
+先根据邮箱查找用户，再对比密码是否一致，一致则生产token返回。
+```java
+@Service
+public class AuthServiceImpl implements AuthService {
+
+
+    @Value("${app.jwt.expiration}")
+    private long expiration;
+
+    private AdministratorService administratorService;
+
+    private MyPasswordEncoder passwordEncoder;
+
+
+    private PasswordAuthenticationManager passwordAuthenticationManager;
+
+    public AuthServiceImpl(AdministratorService administratorService, MyPasswordEncoder passwordEncoder, PasswordAuthenticationManager passwordAuthenticationManager) {
+        this.administratorService = administratorService;
+        this.passwordEncoder = passwordEncoder;
+        this.passwordAuthenticationManager = passwordAuthenticationManager;
+    }
+
+    @Override
+    public Mono<AuthResponse> loginByPassword(PasswordAuthDto authInfo) {
+        return administratorService.loadByEmail(authInfo.getEmail()).map((userDetails) -> {
+            if (passwordEncoder.matches(authInfo.getPassword(), userDetails.getPassword())) {
+                AuthTokenBo authTokenBo = new AuthTokenBo(userDetails.getUsername(),
+                        expiration, ChronoUnit.HOURS, null);
+                return new AuthResponse(authTokenBo.token(SignatureAlgorithm.HS512,
+                        passwordAuthenticationManager.getSecret()),
+                        authTokenBo.getExpirationAt());
+            } else {
+                //密码不正确，暂时返回空数据。为方便前端处理，应该要返回相应提示
+                return new AuthResponse();
+            }
+        });
     }
 }
+```
+
+## 测试jwt校验
+前面已经在 ```WebSecurityConfig``` 配置了不要校验token的接口，访问其他接口时，则后去校验token 。
+先通过 ```SecurityContextRepository``` 的 ```load()``` 方法获取请求头，判断是否有 ```token``` ,如果要 ```token``` ，再调用 ```ReactiveAuthenticationManager```尝试认证，解析 ```token``` 是否正确，也可以添加其他操作。
+
+```java
+    @Override
+    public Mono<SecurityContext> load(ServerWebExchange serverWebExchange) {
+        ServerHttpRequest request = serverWebExchange.getRequest();
+        String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+        log.info("获取认证头 " + authHeader);
+
+        //有authHeader ,而且以 Bearer 开头，“Bearer ”可以修改成任意字符串，前后端保持统一即可。
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String authToken = authHeader.substring(7);
+            Authentication auth = new UsernamePasswordAuthenticationToken(authToken, authToken);
+            return this.authenticationManager.authenticate(auth).map((authentication) -> {
+                return new SecurityContextImpl(authentication);
+            });
+        } else {
+            return Mono.empty();
+        }
+    }
+```
+
+```java
+    @Override
+    public Mono<Authentication> authenticate(Authentication authentication) {
+        String authToken = authentication.getCredentials().toString();
+        log.info("认证 " + authToken);
+        AuthTokenBo tokenBo = null;
+        try {
+            //解析token
+            tokenBo = new AuthTokenBo(authToken, secret);
+        } catch (Exception e) {
+            return Mono.empty();
+        }
+
+        if (null != tokenBo) {
+            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                    tokenBo.getUuid(),
+                    null,
+                    null
+            );
+            return Mono.just(auth);
+
+        } else {
+            return Mono.empty();
+        }
+    }
+
 ```
