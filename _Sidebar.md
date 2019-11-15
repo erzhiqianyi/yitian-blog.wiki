@@ -111,7 +111,13 @@
     - [CORS配置](Jwt#CORS配置)
     - [登录接口](Jwt#登录接口)
     - [测试jwt校验](Jwt#测试jwt校验)
-- [前端路由拦截](router)
-
+- [前端路由拦截](Router)
+    - [全局钩子](Router#全局钩子)
+    - [修改路由meta信息](Router#修改路由meta信息)
+    - [登录拦截](Router#登录拦截)
+    - [集成vuex](Router#集成vues)
+        - [安装vuex](Router#安装vuex)
+        - [使用vuex](#Router使用vuex)
+    - [登录跳转](Router#登录跳转)
 
 
