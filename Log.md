@@ -9,6 +9,7 @@
     - [配置使用](#配置使用)
 - [记录日志](#记录日志)
 - [查询日志](#查询日志)
+- [查询接口](#查询接口)
 ## 添加日志菜单和路由
 ```js
 <a-sub-menu key="/system">
@@ -326,3 +327,209 @@ mybatis:
 ```
 
 ## 查询日志
+使用 [表格](https://www.antdv.com/components/table-cn/) 渲染日志, 参考 [远程加载数据实例](https://www.antdv.com/components/table-cn/#%E8%BF%9C%E7%A8%8B%E5%8A%A0%E8%BD%BD%E6%95%B0%E6%8D%AE),从后台读取日志。
+
+数据加载时，需要显示加载提示，使用 ```loading``` 属性，为  ```true``` 时显示加载中。分页数据使用 ```pagination``` 属性。 使用 ```change``` 事件监听表格事件，如排序，点击其他页码。
+
+```js
+            <div style="margin: 30px ;text-align: center">
+                <a-table
+                        :columns="columns"
+                        :dataSource="data"
+                        :bordered="true"
+                        :pagination="pagination"
+                        :loading="loading"
+                        @change="handleTableChange"
+                >
+                   <span slot="type" slot-scope="type">
+                           {{types[type]}}
+                   </span>
+                   <span slot="status" slot-scope="status">
+                            <a-tag :color="status === 'SUCCESS' ? 'green' : 'volcano' ">
+                              {{statusType[status]}}
+                            </a-tag>
+                   </span>
+                </a-table>
+            </div>
+```
+类型和状态需要自定义渲染方式，使用 ```slot``` 来实现自定义渲染。
+
+```js
+<script>
+
+    import {logList} from '@/api/log'
+
+    const columns = [
+        {
+            title: '时间',
+            dataIndex: 'createAt',
+            key: 'createAt',
+            width: '20%',
+            sorter: true,
+        },
+        {
+            title: '类型',
+            dataIndex: 'type',
+            key: 'type',
+            width: '20%',
+            scopedSlots: {customRender: 'type'},
+        },
+        {
+            title: '操作人',
+            dataIndex: 'createBy',
+            key: 'createBy',
+            width: '20%',
+        },
+        {
+            title: '状态',
+            dataIndex: 'status',
+            key: 'status',
+            scopedSlots: {customRender: 'status'},
+            width: '10%',
+        },
+
+        {
+            title: '说明',
+            dataIndex: 'remark',
+            key: 'remark',
+            width: '30%',
+        },
+
+    ]
+
+    const types = {
+        LOGIN: "登录",
+        SYSTEM_INITIALIZATION: "系统初始化",
+        ADD_ADMINISTRATOR: "添加管理员",
+        ADD_SYSTEM_CONFIG: "添加系统配置",
+    }
+
+    const statusType = {
+        SUCCESS: "成功",
+        FAIL: "失败"
+    }
+
+    export default {
+        name: "Log",
+        mounted() {
+            this.fetch({
+                size: 10,
+                pase: 1,
+                sortField: 'createAt',
+                sortOrder: 'ascend',
+
+            });
+        },
+        data() {
+            return {
+                data: [],
+                pagination: {},
+                loading: false,
+                columns,
+                types,
+                statusType
+            }
+        },
+        methods: {
+            handleTableChange(pagination, filters, sorter) {
+                const pager = {...this.pagination};
+                pager.current = pagination.current;
+                this.pagination = pager;
+                this.fetch({
+                    size: pagination.pageSize,
+                    page: pagination.current,
+                    sortField: sorter.field,
+                    sortOrder: sorter.order,
+                    ...filters,
+                });
+            },
+            fetch(params = {}) {
+                console.log("请去参数")
+                console.log(params)
+                this.loading = true
+                logList(params).then(data => {
+                    this.loading = false
+                    this.data = data.results
+                    const pagination = {...this.pagination};
+                    pagination.total = data.total;
+                    this.loading = false;
+                    this.data = data.results;
+                    this.pagination = pagination;
+                }).catch(error => {
+                    this.loading = false
+                    console.log("错误")
+                });
+
+            }
+        }
+    }
+</script>
+```
+初始加载要指定初始查询参数，默认每页10条。排序需要指定 ```columns``` 的```sort``` 属性,为 ```true`` 需要排序，可升序(ascend)和降序(descend)
+
+## 查询接口
+分页返回结果需要返回总数量和分页数据。分页视图模型如下:
+```java
+@ApiModel
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Data
+@NoArgsConstructor
+public class PageVo<T> {
+
+    @ApiModelProperty(value = "总数量")
+    private Integer total;
+
+    @ApiModelProperty(value = "分页数据")
+    private List<T> results;
+
+
+
+    public PageVo(PageDto<T> pageDto) {
+        this.total = pageDto.getTotal();
+        this.results = pageDto.getResults();
+    }
+}
+```
+分页接口
+```java
+    @GetMapping
+    @ApiOperation(
+            value = "分页获取日志",
+            consumes = SwaggerConstant.MEDIA_JSON,
+            produces = SwaggerConstant.MEDIA_JSON,
+            response = SystemInfoVo.class
+    )
+    public Mono<PageVo<SystemLogVo>> getSystemLog(PaginationRequest paginationRequest) {
+        return systemLogService.getSystemLog(paginationRequest)
+                .map(pageDto -> {
+                    PageVo<SystemLogVo> page =  new PageVo<>();
+                    page.setTotal(pageDto.getTotal());
+                    page.setResults(pageDto.getResults().stream().map(SystemLogVo::new)
+                            .collect(Collectors.toList()));
+                    return page;
+                });
+    }
+```
+查询逻辑,先计算总数，如果总数大于0 ，再执行分页查询。
+```java
+    @Override
+    public Mono<PageDto<SystemLogDto>> getSystemLog(PaginationRequest pagination) {
+        return repository.count()
+                .flatMap(count -> {
+                    PageDto<SystemLogDto> pageDto = new PageDto<>();
+                    pageDto.setTotal(count);
+                    if (count > 0 ){
+                       return repository.findSystemLogByPage(pagination.start(),pagination.getSize())
+                               .map(SystemLogDto::new)
+                               .collectList()
+                               .map(results ->  {
+                                   pageDto.setResults(results);
+                                   return pageDto;
+                               });
+                    }else {
+                        return Mono.just(pageDto);
+                    }
+                });
+
+    }
+```

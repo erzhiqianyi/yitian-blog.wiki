@@ -8,6 +8,7 @@
     - [安装vuex](#安装vuex)
     - [使用vuex](#使用vuex)
 - [登录跳转](#登录跳转)
+- [获取token](#获取token)
 ## 全局钩子
 [全局钩子](https://router.vuejs.org/guide/advanced/navigation-guards.html) 有 
 - beforeEach(to,from ,next)
@@ -387,3 +388,14 @@ login(values) {
 }
   
 ```
+
+
+## 获取token
+在 ```http``` 请求工具中统一获取 ```token```
+```js
+//获取token
+export function getToken() {
+    return "Bearer " +store.state.token.token
+} 
+```
+
