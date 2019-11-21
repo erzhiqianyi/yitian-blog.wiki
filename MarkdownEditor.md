@@ -5,7 +5,8 @@
     - [安装编辑器](#安装编辑器)
     - [创建编辑器](#创建编辑器)
 - [封装组件](#封装组件)
-
+    - [设置编辑器属性](#设置编辑器属性)
+    
 ## 集成tui.editor
 ### 安装编辑器 
 使用 ```npm``` 安装。 
@@ -42,7 +43,7 @@ npm install --save tui-editor
         mounted() {
             创建 Editor
             this.editor = new Editor({
-                //el 跟节点
+                //el 根节点
                 el: document.getElementById("editor"),
                 previewStyle: 'vertical',
                 useCommandShortcut: true,
@@ -61,5 +62,9 @@ npm install --save tui-editor
 ```
 
 ## 封装组件
+[组件](https://cn.vuejs.org/v2/guide/components.html) 组件是可复用的 Vue 实例，且带有一个名字。
+将 ```tui.editor``` 再封装一次，方便直接使用。
+#### 设置编辑器属性
+> Prop 是你可以在组件上注册的一些自定义特性。当一个值传递给一个 prop 特性的时候，它就变成了那个组件实例的一个属性。
 
-
+编辑器需要设置的属性有 ```编辑器配置(options)``` ， ```内容(value)```,```id```,```模式(mode)```,```高度(height)```,```语言(language)```。
