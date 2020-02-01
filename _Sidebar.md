@@ -119,6 +119,7 @@
         - [安装vuex](Router#安装vuex)
         - [使用vuex](#Router使用vuex)
     - [登录跳转](Router#登录跳转)
+- [前端状态管理](StateManagement)
 - [系统日志](Log)
     - [添加日志菜单和路由](Log#添加日志菜单和路由)
     - [日志数据模型](Log#日志数据模型)
