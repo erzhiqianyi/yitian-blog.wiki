@@ -6,6 +6,7 @@
 - [接口添加文档注解](#接口添加文档注解)
 - [接口文档预览](#接口文档预览)
 - [注解说明](#注解说明)
+- [配置header请求参数](#配置header请求参数)
 
 ## 添加swagger依赖
 本项目使用WebFlux，没有Spring Mvc，目前只有swagger3.0支持WebFlux。在pom文件中添加如下依赖。springfox-swagger-ui提供页面来访问接口和测试接口。无需自己编写页面。
@@ -276,5 +277,31 @@ public @interface ApiModelProperty {
         READ_WRITE;
     }
 }
+```
+
+
+## 配置header请求参数
+有些接口需要授权才能访问，需要在 ```header``` 里配置相应参数。根据项目认证需求，配置相应参数，方便使用 ```swagger-ui``` 直接测试。
+```swagger``` 的 ```Docket``` 中有一个配置全局参数的方法，可用来自定义全局参数。
+
+配置 ```swagger``` 属性时配置 ```header``` 参数，方法如下。
+```java
+    @Bean
+    public Docket swaggerApi() {
+        ParameterBuilder authorizationHeader = new ParameterBuilder();
+        authorizationHeader.name("Authorization").description("Authorization")
+                .modelRef(new ModelRef("string")).parameterType("header")
+                .required(false).build(); //header中Authorization的参数非必填，传空也可以
+        List<Parameter> parameterList = Stream.of(authorizationHeader.build()).collect(toList());
+
+        return new Docket(DocumentationType.SWAGGER_2)
+                .apiInfo(swaggerApiInfo())//指定Api配置信息
+                .select()
+                .apis(RequestHandlerSelectors.basePackage(controllerPackage))//指定路由类所在包
+                .paths(PathSelectors.any())
+                .build()
+                .globalOperationParameters(parameterList);
+    }
+
 ```
 
