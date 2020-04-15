@@ -315,29 +315,27 @@ npm install --save vuex
 
 登录状态管理 ```index.js```
 ```js
-import router from "./router"
-import store from "./store";
+import Vue from 'vue';
+import Vuex from 'vuex';
 
-router.beforeEach((to, from, next) => {
-    if (to.meta.requireAuth) {
-        //判断是否已经登录，如果已经登录，直接next()
-        let now = new Date()
-        let expire = Date.parse(store.state.token.expire)
-        let login = store.state.token && expire > now
-        if (login) {
-            next()
-        } else {
-            next({
-                name: "Login",
-                query: {
-                    redirect: to.fullPath
-                }
-            })
+Vue.use(Vuex);
+
+const store = new Vuex.Store({
+    state: {
+        token: {
+            expire: '',
+            token: ''
         }
-    } else {
-        next()
+    },
+    mutations: {
+        setToken(state, payload) {
+            state.token.expire = payload.expirationAt
+            state.token.token = payload.token
+        }
     }
 })
+
+export default store;
 
 ```
 
